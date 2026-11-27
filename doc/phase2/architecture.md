@@ -1,0 +1,89 @@
+# 架构与 UML
+
+## Phase 1 基线
+
+[原四层依赖图](../README.md#依赖方向plantuml-包图)保留于项目 README。以下图以 `final` 的代码为依据，标出后续重构要保持的协作关系。
+
+```plantuml
+@startuml
+class REPL
+class CommandDispatcher
+class EditorSession
+class "CommandHistory<EditResult>" as History
+interface "Command<EditResult>" as Command
+class Document
+abstract class Shape
+class Group
+class ShapeCollection
+class TreeChange
+class ShapeFactory
+interface "ShapeVisitor<T>" as ShapeVisitor
+interface DocumentRepository
+class SvgFileRepository
+REPL --> CommandDispatcher
+CommandDispatcher --> EditorSession
+EditorSession *-- History
+History o-- Command
+EditorSession --> Document
+EditorSession --> ShapeFactory
+EditorSession --> DocumentRepository
+SvgFileRepository ..|> DocumentRepository
+Document *-- ShapeCollection
+Group *-- ShapeCollection
+Group --|> Shape
+ShapeCollection o-- Shape
+Shape --> ShapeVisitor : accept
+Document ..> TreeChange : 规划结构修改
+@enduml
+```
+
+```plantuml
+@startuml
+actor User
+participant REPL
+participant CommandDispatcher as CLI
+participant EditorSession as Session
+participant CommandHistory as History
+participant SetCommand
+participant Shape
+participant EditResultFormatter as Format
+User -> REPL : set r fill red
+REPL -> CLI : dispatch(line)
+CLI -> Session : attributeKind(id, attr)
+Session -> Session : findById(id)
+Session -> Shape : attributeKind(attr)
+Shape --> Session : string
+Session --> CLI : string
+CLI -> Session : set(id, attr, value)
+Session -> Session : findById(id)
+Session -> History : execute(SetCommand)
+History -> SetCommand : execute()
+SetCommand -> Shape : saveState()
+SetCommand -> Shape : set(attr, value)
+Shape --> SetCommand : 修改成功
+SetCommand -> Shape : attributeValue(attr)
+SetCommand --> History : EditResult
+note right of History : 执行成功后调整 undo/redo 栈
+History --> Session : EditResult
+Session --> CLI : EditResult
+CLI -> Format : format(result)
+Format --> CLI : 命令反馈
+CLI --> REPL : 命令反馈
+REPL --> User : 写入 stdout
+@enduml
+```
+
+当前相关实现与保留条件：
+
+| 路径 | Phase 1 实现及对下一步的影响 |
+| --- | --- |
+| `ShapeFactory`、`SvgParser`、`ShapeVisitor` | 工厂定义六种类型。解析器复用参数定义且只认识具体容器，序列化、显示和反馈使用封闭访问者接口。图形扩展要用贯穿创建、读回、序列化和展示的测试验证。 |
+| `Document`、`ShapeCollection`、`TreeChange` | 现有树以节点身份维护关系，先验证投影结构再提交批量变更。父子约束应覆盖直接挂接及批量编辑，历史继续保留原节点对象。 |
+| `CommandDispatcher`、`HelpFormatter` | 分发表和帮助文案分别固定。参数校验与文档是否已初始化的先后顺序对用户可见，迁移时需保留。 |
+| `SetCommand`、`CommandHistory` | 旧图形先验证再执行，历史在成功后调整。插件可能部分修改后抛错，恢复值和引用需要由新事务契约保证。 |
+| `EditorSession`、`SvgFileRepository` | 文件读取成功才替换文档，保存成功才更新路径和历史屏障。dirty 基线更新应发生在成功事件之后。 |
+| `TreeFormatter` | 根行、子树标题行及递归节点行有各自路径。追加标签时需覆盖这三类调用，同时保留原来的对齐方式。 |
+
+## Phase 2 演进记录
+
+VSCode 的注册与回调图随扩展完成。框架稳定时在项目 README 增加 Phase 2 实际模块依赖图，并在此处补充公开扩展类图、插件注册校验时序以及属性事务时序。box 读回和 dirty 的关键流程在对应阶段补充。各图随实际接口更新，并与追踪矩阵和 ADR 互相引用。

@@ -1,5 +1,7 @@
 # PROJECT SVG Editor — Phase 1 CLI Editor
 
+Phase 2 以[课程要求](../requirements/phase_cli_2.md)为准。开发入口包括 [阶段 Prompt](phase2/prompts.md)、[需求追踪矩阵](phase2/traceability.md)、[架构与 UML](phase2/architecture.md) 和 [独立复核记录](phase2/review.md)。[Phase 1 回归基线](transcript/README.md)记录了从 `final` 捕获的回放材料与复验方式。下文保留 Phase 1 的历史记录。
+
 ## 1. 当前阶段与运行方式
 
 Phase 1 已完成六种内置图形、全部规定 CLI 命令、Command/Composite、SVG I/O、原子性约束及测试验证。
