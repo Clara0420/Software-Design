@@ -3,12 +3,12 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "workspaces": ["extensions/vscode-svg"],
+  "workspaces": ["extensions/vscode-svg", "plugins/*"],
   "engines": {
     "node": ">=24 <25"
   },
   "scripts": {
-    "build": "tsc -p tsconfig.build.json",
+    "build": "tsc -p tsconfig.build.json && npm run build:plugin --workspaces --if-present",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "pretest": "npm run typecheck && npm run build",
     "test": "vitest run",

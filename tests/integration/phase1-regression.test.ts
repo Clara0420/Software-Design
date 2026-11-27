@@ -8,7 +8,7 @@ import { expect, it } from 'vitest';
 const entry = fileURLToPath(new URL('../../dist/main.js', import.meta.url));
 const transcript = new URL('../../doc/transcript/', import.meta.url);
 
-const emptyConfig = fileURLToPath(new URL('../../plugins.config.json', import.meta.url));
+const emptyConfig = fileURLToPath(new URL('../fixtures/empty-plugins.config.json', import.meta.url));
 
 it.each([
   ['code', []],
