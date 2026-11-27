@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
+  "exports": { "./plugin-api": { "types": "./src/plugin-api.ts", "default": "./dist/plugin-api.js" } },
   "workspaces": ["extensions/vscode-svg", "plugins/*"],
   "engines": {
     "node": ">=24 <25"
