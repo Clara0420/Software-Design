@@ -4,8 +4,8 @@
 
 | 验证项 | 已运行证据 | 结果 |
 | --- | --- | --- |
-| Explorer 标记 | [badge 宿主测试](../../extensions/vscode-svg/test/host/badge.ts)；先测未实现标记，再测实现 | 扩展启动激活，SVG 返回 `[]`，普通文件、同后缀目录、缺失资源及已取消查询均无标记，文件字节不变，标记不传播。Explorer 实际渲染截图待补。 |
-| Outline 结构与定位 | [outline 宿主测试](../../extensions/vscode-svg/test/host/outline.ts) 调用注册后的原生符号接口 | 根、组、子组、任意 SVG 叶元素和无 ID 节点都可见于符号数据；`rect#start` 选择范围是第 4 行的 `rect`，元素范围覆盖完整标签。点击导航截图待补。 |
+| Explorer 标记 | [badge 宿主测试](../../extensions/vscode-svg/test/host/badge.ts)；先测未实现标记，再测实现 | 扩展启动激活，SVG 返回 `[]`，普通文件、同后缀目录、缺失资源及已取消查询均无标记，文件字节不变，标记不传播。[Explorer 实机截图](screenshots/vscode-badge.png)。 |
+| Outline 结构与定位 | [outline 宿主测试](../../extensions/vscode-svg/test/host/outline.ts) 调用注册后的原生符号接口 | 根、组、子组、任意 SVG 叶元素和无 ID 节点都可见于符号数据；`rect#start` 选择范围是第 4 行的 `rect`，元素范围覆盖完整标签。[Outline 定位实机截图](screenshots/vacode-outline.png)。 |
 | 内容变化与容错 | 同一个宿主测试在未保存文档上执行 WorkspaceEdit，再查询原生符号接口 | ID 立即变化；错配标签、不完整 XML 和非 SVG 根返回空列表；修复后恢复，跨行位置、实体和无文件写入通过。 |
 
-截图按[启动步骤](../../extensions/vscode-svg/README.md)在真实开发宿主采集。图一显示 Explorer 中 `example.svg` 有 `[]`、`plain.txt` 和 `folder.svg` 没有。图二显示展开的 Outline 和点击 `rect#start` 后的源码位置。可另外保留一次临时删除闭合标签后清空大纲的截图。当前 Codex Computer Use 无 VSCode 窗口权限，宿主数据断言已验证，真实截图单独待验收。
+用户提供的开发宿主截图中，Explorer 的 `example.svg` 显示 `[]`，`plain.txt` 和 `folder.svg` 没有该标记。切换到 Text Editor 后，原生 Outline 展示嵌套结构，所选 `rect#start` 对应第 4 行源码。编辑更新、XML 暂时无效及恢复由上表的宿主测试覆盖。复现见[启动步骤](../../extensions/vscode-svg/README.md)。

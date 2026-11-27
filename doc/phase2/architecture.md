@@ -1,5 +1,14 @@
 # 架构与 UML
 
+| 职责 | Phase 1（`final`） | Phase 2 |
+| --- | --- | --- |
+| 命令分发和帮助 | `CommandDispatcher` 和 `HelpFormatter` 各自维护固定命令。 | `CommandDispatcher` 和 `help` 都读取 `CommandRegistry`。`BuiltinCommands` 装配原有命令，stats 和 dir 以独立 `CliCommand` 实例注册。编辑命令继续由 `CommandHistory` 执行、撤销和重做。 |
+| 图形和 SVG 读回 | `ShapeFactory` 定义具体图形；`ShapeVisitor` 按已知类型处理显示和序列化。 | `ShapeFactory` 按类型或 SVG 标签与 `data-kind` 查找 `ShapeProvider`。格式化和保存读取图形公开的只读描述。宿主装配六个内置提供者，box 以同一接口加入。 |
+| 属性和结构树 | `set` 由领域对象解释允许修改的属性；`TreeFormatter` 生成固定格式的树行。 | 属性注册表优先选择 `AttributeHandler`，插件写入纳入一条编辑事务。`TreeFormatter` 通过 `TreeDecorator` 给原有行追加标签。 |
+| 依赖和装配 | `main.ts` 直接组装 CLI、会话和 SVG 仓库。 | `main.ts` 增加默认注册及插件装配。代码清单与配置加载器都交给 `PluginManager` 原子校验和发布。第三方插件依赖公开契约，四层 CLI 职责保留。 |
+
+前后模块依赖见 [Phase 1 四层图](../README.md#依赖方向plantuml-包图) 与 [Phase 2 注册与装配图](#cli-注册与装配)。
+
 ## Phase 1 基线
 
 [原四层依赖图](../README.md#依赖方向plantuml-包图)保留于项目 README。以下图以 `final` 的代码为依据，标出后续重构要保持的协作关系。
@@ -86,7 +95,7 @@ REPL --> User : 写入 stdout
 
 ## Phase 2 演进记录
 
-框架稳定时在项目 README 增加 Phase 2 实际模块依赖图，并在此处补充公开扩展类图、插件注册校验时序以及属性事务时序。box 读回和 dirty 的关键流程在对应阶段补充。各图随实际接口更新，并与追踪矩阵和 ADR 互相引用。
+CLI 的扩展契约与调用位置见 [扩展点清单](cli-framework.md)。box 的读回保护和 dirty 标记规则分别记录在 [box ADR](adr/0004-box-read-and-protection.md) 和 [dirty ADR](adr/0005-modified-star.md)。
 
 ### VSCode 扩展
 
@@ -206,6 +215,7 @@ package Host {
   [main]
   [PluginManager]
   [ConfigLoader]
+  [默认装配] as BuiltinAssembly
 }
 package Presentation {
   [CommandDispatcher]
@@ -225,7 +235,10 @@ package Infrastructure {
 }
 [main] --> [ConfigLoader]
 [main] --> [PluginManager]
+[main] --> BuiltinAssembly
 [ConfigLoader] --> [PluginManager]
+BuiltinAssembly --> [CommandRegistry]
+BuiltinAssembly --> [ShapeFactory]
 [PluginManager] --> [CommandRegistry]
 [PluginManager] --> [AttributeRegistry]
 [PluginManager] --> [TreeDecoratorRegistry]
@@ -236,6 +249,21 @@ package Infrastructure {
 [EditorSession] --> [TreeDecoratorRegistry]
 [EditorSession] --> [ShapeFactory]
 [SvgParser] --> [ShapeFactory]
+package "公开扩展契约" {
+  [Plugin API]
+}
+package "插件实现" {
+  [内置图形与命令]
+  [stats / dir]
+  [box]
+  [modified-star]
+}
+BuiltinAssembly --> [内置图形与命令] : 构造并注册
+[PluginManager] ..> [Plugin API] : 激活接口
+[内置图形与命令] ..> [CommandRegistry] : 注册内置命令
+[stats / dir] ..> [Plugin API]
+[box] ..> [Plugin API]
+[modified-star] ..> [Plugin API]
 @enduml
 ```
 
