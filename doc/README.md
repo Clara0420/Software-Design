@@ -1,6 +1,6 @@
 # PROJECT SVG Editor — Phase 1 CLI Editor
 
-Phase 2 以[课程要求](../requirements/phase_cli_2.md)为准。开发入口包括 [阶段 Prompt](phase2/prompts.md)、[需求追踪矩阵](phase2/traceability.md)、[架构与 UML](phase2/architecture.md) 和 [独立复核记录](phase2/review.md)。[Phase 1 回归基线](transcript/README.md)记录了从 `final` 捕获的回放材料与复验方式。Phase 2 的 [VSCode 扩展](../extensions/vscode-svg/README.md)单独记录安装、启动、设计与验收。CLI 的四个扩展点、装配方式和禁用行为见 [框架说明](phase2/cli-framework.md)。新增命令见 [stats 和 dir](phase2/command-plugins.md)。新增复合图形见 [box 双装配](phase2/box-assembly.md)。下文保留 Phase 1 的历史记录。
+Phase 2 以[课程要求](../requirements/phase_cli_2.md)为准。开发入口包括 [阶段 Prompt](phase2/prompts.md)、[需求追踪矩阵](phase2/traceability.md)、[架构与 UML](phase2/architecture.md) 和 [独立复核记录](phase2/review.md)。[Phase 1 回归基线](transcript/README.md)记录了从 `final` 捕获的回放材料与复验方式。Phase 2 的 [VSCode 扩展](../extensions/vscode-svg/README.md)单独记录安装、启动、设计与验收。CLI 的四个扩展点、装配方式和禁用行为见 [框架说明](phase2/cli-framework.md)。新增命令见 [stats 和 dir](phase2/command-plugins.md)。新增复合图形见 [box 双装配](phase2/box-assembly.md)。未保存标记见 [modified-star](../plugins/modified-star/README.md)。下文保留 Phase 1 的历史记录。
 
 ## 1. 当前阶段与运行方式
 

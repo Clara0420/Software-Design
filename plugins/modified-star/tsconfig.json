@@ -1,0 +1,9 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "outDir": "dist",
+    "paths": { "@svgframe/plugin-api": ["../../dist/plugin-api.d.ts"] }
+  },
+  "include": ["src/**/*.ts"]
+}

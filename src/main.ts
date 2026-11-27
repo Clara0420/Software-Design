@@ -15,6 +15,8 @@ import { REPL } from './presentation/cli/REPL.js';
 const codePlugins = {
   stats: new URL('../plugins/stats/', import.meta.url),
   dir: new URL('../plugins/dir/', import.meta.url),
+  box: new URL('../plugins/box/', import.meta.url),
+  'modified-star': new URL('../plugins/modified-star/', import.meta.url),
 } satisfies Readonly<Record<string, URL>>;
 
 async function codePlugin(directory: URL): Promise<CodePlugin> {

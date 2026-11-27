@@ -23,7 +23,7 @@
 | 4-C | box 复合创建、派生 ID、嵌套、移动、删除、拒绝解组 | [BoxShape / BoxProvider](../../plugins/box/README.md) | [独立 box 会话](../../tests/integration/box-plugin.test.ts)覆盖构造、嵌套、派生冲突和结构保护 | 实现完成，待运行测试 |
 | 4-IO | box SVG 往返；缺插件降级；损坏 box 或重复 ID 原子拒绝 | [读回 ADR](adr/0004-box-read-and-protection.md) | [箱体往返、普通分组退化和损坏拒绝](../../tests/integration/box-plugin.test.ts) | 实现完成，待运行测试 |
 | 4-Git | box 接入不改内核或既有插件 | [A/B 接入边界](box-assembly.md) | 同父差异和 §6.1 双回放脚本 | 两套差异已准备，待用户落库与运行 |
-| 5 | 两标签并存、实例状态、按注册序；dirty 内容比较和祖先传播 | 待实现 | 状态机、保存失败、标记顺序、无标签字节一致、渲染器零差异，记录 ADR | 待验收 |
+| 5 | 两标签并存、实例状态、按注册序；dirty 内容比较和祖先传播 | [modified-star](../../plugins/modified-star/README.md)；[dirty ADR](adr/0005-modified-star.md) | [状态机和双装配用例](../../tests/integration/modified-star.test.ts) | 实现完成，待用户运行测试 |
 | 6-Load | A/B 共用注册、清单及回滚；动态加载、路径、启停、options | [共享装配和配置](cli-framework.md) | [框架用例](../../tests/integration/plugin-framework.test.ts)覆盖两种入口、options 和相对路径、包名 | 实现完成，待运行测试 |
 | 6-Errors | 四类明确报错，重复、非法配置、模块求值和依赖失败；撤销后继续 | [PluginManager 与配置加载](cli-framework.md) | [真实 CLI 进程用例](../../tests/integration/plugin-framework.test.ts)覆盖六条诊断和失败后继续 | 实现完成，待运行测试 |
 | 6-Diff | A 仅一个旧顶层装配源码有修改；B 的已有运行源码无变化 | 待实现 | 核实注册入口与路径，记录同父 A/B 的全量及限定 diff | 待验收 |
