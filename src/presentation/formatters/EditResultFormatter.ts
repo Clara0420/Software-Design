@@ -14,6 +14,7 @@ export class EditResultFormatter {
       return `${label} ${result.action} ${this.parentLabel(result.container)}`;
     }
     if ('attribute' in result) {
+      if (result.feedback !== undefined) return `${label} ${result.feedback}`;
       const value = typeof result.value === 'string' ? JSON.stringify(result.value) : String(result.value);
       return `${label} ${result.action}: ${result.attribute}=${value}`;
     }

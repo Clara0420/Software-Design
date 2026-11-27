@@ -1,17 +1,57 @@
+import { viewDocument, type DocumentView, type ShapeView } from '../../application/extensions/DocumentView.js';
+import type { TreeDecoratorRegistry } from '../../application/extensions/TreeDecoratorRegistry.js';
 import type { Document } from '../../domain/Document.js';
 import type { Shape } from '../../domain/Shape.js';
 import { formatFields, formatPosition } from './shapeFormatting.js';
 
 interface TreeEntry { readonly label: string; readonly details: string; }
 
+interface DecorationPass {
+  readonly document: DocumentView;
+  readonly nodes: ReadonlyMap<string, ShapeView>;
+}
+
 export class TreeFormatter {
+  constructor(private readonly decorators?: TreeDecoratorRegistry) {}
+
   document(document: Document): string {
-    return [`svg (${document.width}x${document.height})`, ...this.branches(document.children, '')].join('\n');
+    const pass = this.decorationPass(document);
+    const title = this.decorate(`svg (${document.width}x${document.height})`, pass);
+    return [title, ...this.branches(document.children, '', pass)].join('\n');
   }
 
-  shape(shape: Shape): string {
+  shape(shape: Shape, document: Document): string {
+    const pass = this.decorationPass(document);
     const entry = this.describe(shape);
-    return [`${entry.label}${entry.details.length === 0 ? '' : `  ${entry.details}`}`, ...this.branches(shape.children, '')].join('\n');
+    const line = `${entry.label}${entry.details.length === 0 ? '' : `  ${entry.details}`}`;
+    return [this.decorate(line, pass, shape.id), ...this.branches(shape.children, '', pass)].join('\n');
+  }
+
+  private decorationPass(document: Document): DecorationPass | undefined {
+    if (!this.decorators?.named.size) return undefined;
+    const view = viewDocument(document);
+    const nodes = new Map<string, ShapeView>();
+    const visit = (children: readonly ShapeView[]): void => {
+      for (const child of children) {
+        nodes.set(child.id, child);
+        visit(child.children);
+      }
+    };
+    visit(view.children);
+    return { document: view, nodes };
+  }
+
+  private decorate(line: string, pass: DecorationPass | undefined, id?: string): string {
+    if (!pass) return line;
+    const row = Object.freeze({ document: pass.document, node: id === undefined ? undefined : pass.nodes.get(id) });
+    const labels = this.decorators!.named.values.map(decorator => {
+      const label = decorator.label(row);
+      if (label !== undefined && (typeof label !== 'string' || /[\r\n]/.test(label))) {
+        throw new Error(`invalid tree label: ${decorator.name}`);
+      }
+      return label;
+    }).filter(Boolean);
+    return labels.length ? `${line} ${labels.join(' ')}` : line;
   }
 
   private describe(shape: Shape): TreeEntry {
@@ -27,12 +67,12 @@ export class TreeFormatter {
     return { label: `${shape.svgTag}#${shape.id}`, details };
   }
 
-  private branches(children: readonly Shape[], prefix: string): string[] {
+  private branches(children: readonly Shape[], prefix: string, pass: DecorationPass | undefined): string[] {
     return children.flatMap((child, index) => {
       const last = index === children.length - 1;
       return [
-        this.formatLine(prefix, last ? '└── ' : '├── ', this.describe(child)),
-        ...this.branches(child.children, prefix + (last ? '    ' : '│   ')),
+        this.decorate(this.formatLine(prefix, last ? '└── ' : '├── ', this.describe(child)), pass, child.id),
+        ...this.branches(child.children, prefix + (last ? '    ' : '│   '), pass),
       ];
     });
   }

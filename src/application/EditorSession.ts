@@ -1,3 +1,7 @@
+import { AttributeRegistry } from './extensions/AttributeRegistry.js';
+import { viewDocument, type DocumentView } from './extensions/DocumentView.js';
+import type { TreeDecoratorRegistry } from './extensions/TreeDecoratorRegistry.js';
+import { SetPluginAttributeCommand } from './commands/SetPluginAttributeCommand.js';
 import { Document } from '../domain/Document.js';
 import { ContainerShape } from '../domain/ContainerShape.js';
 import type { Shape } from '../domain/Shape.js';
@@ -27,6 +31,8 @@ export class EditorSession {
   constructor(
     private readonly factory: ShapeFactory,
     private readonly repository?: DocumentRepository,
+    private readonly attributes = new AttributeRegistry(),
+    private readonly decorators?: TreeDecoratorRegistry,
   ) {}
 
   get document(): Document {
@@ -39,6 +45,7 @@ export class EditorSession {
     this.#document = document;
     this.#path = undefined;
     this.#history.resetAfterDocumentChange();
+    this.decorators?.baseline(document);
     return document;
   }
 
@@ -47,6 +54,7 @@ export class EditorSession {
     this.#document = loaded.document;
     this.#path = path;
     this.#history.resetAfterDocumentChange();
+    this.decorators?.baseline(loaded.document);
     return { ...loaded, path };
   }
 
@@ -56,6 +64,7 @@ export class EditorSession {
     const elementCount = this.requireRepository().write(target, this.document);
     this.#path = target;
     this.#history.resetAfterDocumentChange();
+    this.decorators?.baseline(this.document);
     return { path: target, elementCount };
   }
 
@@ -67,6 +76,8 @@ export class EditorSession {
     this.#history.resetAfterDocumentChange();
     return document;
   }
+
+  documentView(): DocumentView { return viewDocument(this.document); }
 
   get shapeTypes(): readonly string[] { return this.factory.types; }
 
@@ -96,11 +107,18 @@ export class EditorSession {
   }
 
   attributeKind(id: string, attribute: string): 'number' | 'string' {
-    return this.findById(id).attributeKind(attribute);
+    const shape = this.findById(id);
+    return this.attributes.get(shape.type, attribute)?.valueKind ?? shape.attributeKind(attribute);
   }
 
   set(id: string, attribute: string, value: number | string): EditResult {
-    return this.#history.execute(new SetCommand(this.findById(id), attribute, value));
+    const shape = this.findById(id);
+    const handler = this.attributes.get(shape.type, attribute);
+    if (!handler) return this.#history.execute(new SetCommand(shape, attribute, value));
+    if (typeof value !== handler.valueKind || (typeof value === 'number' && !Number.isFinite(value))) {
+      throw new Error(`invalid attribute: ${attribute}`);
+    }
+    return this.#history.execute(new SetPluginAttributeCommand(shape, handler, value, id => this.findById(id)));
   }
 
   scale(id: string, factor: number): EditResult {

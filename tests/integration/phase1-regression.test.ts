@@ -8,11 +8,16 @@ import { expect, it } from 'vitest';
 const entry = fileURLToPath(new URL('../../dist/main.js', import.meta.url));
 const transcript = new URL('../../doc/transcript/', import.meta.url);
 
-it('matches final byte for byte for the Phase 1 §6 CLI session and saved SVG', () => {
+const emptyConfig = fileURLToPath(new URL('../../plugins.config.json', import.meta.url));
+
+it.each([
+  ['code', []],
+  ['config', ['--config', emptyConfig]],
+])('matches final byte for byte with %s assembly', (_mode, args) => {
   const cwd = mkdtempSync(join(tmpdir(), 'svg-phase1-regression-'));
   try {
     copyFileSync(new URL('other.svg', transcript), join(cwd, 'other.svg'));
-    const result = spawnSync(process.execPath, [entry], {
+    const result = spawnSync(process.execPath, [entry, ...args], {
       cwd,
       input: readFileSync(new URL('cli-1.txt', transcript)),
       timeout: 5_000,

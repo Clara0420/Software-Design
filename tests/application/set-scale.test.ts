@@ -1,3 +1,4 @@
+import { createBuiltinCommandRegistry } from '../../src/host/createBuiltinCommandRegistry.js';
 import { createBuiltinShapeFactory } from '../../src/host/createBuiltinShapeFactory.js';
 import { describe, expect, it } from 'vitest';
 import { EditorSession } from '../../src/application/EditorSession.js';
@@ -14,7 +15,7 @@ const cases: [string, string, string[]][] = [
   ['text', '1 2 "hello"', ['x', 'y']], ['g', '', []],
 ];
 const setup = () => {
-  const session = new EditorSession(createBuiltinShapeFactory()); const cli = new CommandDispatcher(session);
+  const session = new EditorSession(createBuiltinShapeFactory()); const cli = new CommandDispatcher(createBuiltinCommandRegistry(session));
   cli.dispatch('init');
   return { session, cli };
 };

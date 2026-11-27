@@ -1,3 +1,4 @@
+import { createBuiltinCommandRegistry } from '../../src/host/createBuiltinCommandRegistry.js';
 import { describe, expect, it } from 'vitest';
 import { EditorSession } from '../../src/application/EditorSession.js';
 import { ShapeFactory } from '../../src/domain/ShapeFactory.js';
@@ -83,7 +84,7 @@ describe('shape provider extension point', () => {
     const factory = new ShapeFactory();
     factory.register(new MarkerProvider());
     const session = new EditorSession(factory);
-    const cli = new CommandDispatcher(session);
+    const cli = new CommandDispatcher(createBuiltinCommandRegistry(session));
     expect(cli.dispatch('help')).toContain('  create marker <id> <x> <y> [in <containerId>]');
     expect(cli.dispatch('help')).not.toContain('  create rect');
     cli.dispatch('init');
@@ -153,7 +154,7 @@ describe('shape provider extension point', () => {
     factory.register(new MarkerProvider());
     factory.register(new AnchorProvider());
     const session = new EditorSession(factory);
-    const cli = new CommandDispatcher(session);
+    const cli = new CommandDispatcher(createBuiltinCommandRegistry(session));
     cli.dispatch('init');
     cli.dispatch('create anchor a');
     cli.dispatch('create g other');

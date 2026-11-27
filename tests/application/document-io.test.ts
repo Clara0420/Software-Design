@@ -1,3 +1,4 @@
+import { createBuiltinCommandRegistry } from '../../src/host/createBuiltinCommandRegistry.js';
 import { createBuiltinShapeFactory } from '../../src/host/createBuiltinShapeFactory.js';
 import { describe, expect, it, vi } from 'vitest';
 import type { DocumentRepository } from '../../src/application/ports/DocumentRepository.js';
@@ -94,7 +95,7 @@ describe('document command presentation', () => {
   it('formats warnings, counts, canvas queries and validates arity', () => {
     const port = repository();
     const session = new EditorSession(createBuiltinShapeFactory(), port);
-    const cli = new CommandDispatcher(session);
+    const cli = new CommandDispatcher(createBuiltinCommandRegistry(session));
     expect(cli.dispatch('read "path with spaces.svg"')).toBe(
       'warning: assigned id loaded to unnamed <rect>\nread path with spaces.svg (1 elements)',
     );
@@ -110,7 +111,7 @@ describe('document command presentation', () => {
   it('does not add a barrier for canvas queries or failed document commands', () => {
     const port = repository();
     const session = new EditorSession(createBuiltinShapeFactory(), port);
-    const cli = new CommandDispatcher(session);
+    const cli = new CommandDispatcher(createBuiltinCommandRegistry(session));
     cli.dispatch('init');
     cli.dispatch('create g g');
     expect(cli.dispatch('canvas')).toBe('canvas 800x600');

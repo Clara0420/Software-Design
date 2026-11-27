@@ -1,3 +1,4 @@
+import { createBuiltinCommandRegistry } from '../../src/host/createBuiltinCommandRegistry.js';
 import { createBuiltinShapeFactory } from '../../src/host/createBuiltinShapeFactory.js';
 import { describe, expect, it, vi } from 'vitest';
 import { CommandHistory } from '../../src/application/CommandHistory.js';
@@ -8,7 +9,7 @@ import { CommandDispatcher } from '../../src/presentation/cli/CommandDispatcher.
 
 const setup = () => {
   const session = new EditorSession(createBuiltinShapeFactory());
-  const cli = new CommandDispatcher(session);
+  const cli = new CommandDispatcher(createBuiltinCommandRegistry(session));
   cli.dispatch('init');
   return { session, cli };
 };
@@ -195,7 +196,7 @@ describe('session editing history', () => {
     expect(() => session.undo()).toThrow('no document');
     expect(() => session.redo()).toThrow('no document');
     expect(() => session.move('r', 1, 1)).toThrow('no document');
-    const cli = new CommandDispatcher(session);
+    const cli = new CommandDispatcher(createBuiltinCommandRegistry(session));
     cli.dispatch('init');
     expect(() => cli.dispatch('create rect bad 0 0 -1 1')).toThrow();
     expect(() => cli.dispatch('undo')).toThrow('undo not allowed after io command');

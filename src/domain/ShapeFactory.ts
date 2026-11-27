@@ -12,8 +12,8 @@ interface Registration {
 
 /** One registry for CLI creation and SVG hydration. Registration order drives shape help. */
 export class ShapeFactory {
-  readonly #byType = new Map<string, Registration>();
-  readonly #bySvg = new Map<string, Registration>();
+  #byType = new Map<string, Registration>();
+  #bySvg = new Map<string, Registration>();
   readonly #createShape: CreateShape = (type, id, parameters) => this.create(type, id, parameters);
 
   constructor(private readonly groupingType?: string) {}
@@ -28,6 +28,11 @@ export class ShapeFactory {
     const registered = { type, provider, parameters, tag, kind };
     this.#byType.set(type, registered);
     this.#bySvg.set(key, registered);
+  }
+
+  copyFrom(source: ShapeFactory): void {
+    this.#byType = new Map(source.#byType);
+    this.#bySvg = new Map(source.#bySvg);
   }
 
   get types(): readonly string[] { return Array.from(this.#byType.keys()); }

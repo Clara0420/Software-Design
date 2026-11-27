@@ -16,6 +16,7 @@ export type EditResult = {
   readonly shape: Shape;
   readonly attribute: string;
   readonly value: number | string | undefined;
+  readonly feedback?: string;
 } | {
   readonly action: 'scaled' | 'scaled back';
   readonly shape: Shape;

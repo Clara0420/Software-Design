@@ -1,3 +1,4 @@
+import { createBuiltinCommandRegistry } from '../../src/host/createBuiltinCommandRegistry.js';
 import { createBuiltinShapeFactory } from '../../src/host/createBuiltinShapeFactory.js';
 import { describe, expect, it } from 'vitest';
 import { EditorSession } from '../../src/application/EditorSession.js';
@@ -9,7 +10,7 @@ import { UngroupCommand } from '../../src/application/commands/UngroupCommand.js
 import { AddToCommand } from '../../src/application/commands/AddToCommand.js';
 
 const setup = (lines: string[]) => {
-  const session = new EditorSession(createBuiltinShapeFactory()); const cli = new CommandDispatcher(session);
+  const session = new EditorSession(createBuiltinShapeFactory()); const cli = new CommandDispatcher(createBuiltinCommandRegistry(session));
   cli.dispatch('init'); for (const line of lines) cli.dispatch(line);
   return { session, cli };
 };

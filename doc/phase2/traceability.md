@@ -10,11 +10,11 @@
 | A.2b | 编辑后更新；XML 不完整不崩溃 | [SvgOutlineParser.parse](../../extensions/vscode-svg/src/SvgOutlineParser.ts)；提供者读取当前文档 | [outline 宿主测试](../../extensions/vscode-svg/test/host/outline.ts) 在同一未保存文档中编辑、损坏和修复 | 宿主测试通过 |
 | A.3 | 扩展源码、启动步骤、样例及截图；注册回调、Decorator/Adapter、CLI 复用分析 | [扩展 README、示例与运行方式](../../extensions/vscode-svg/README.md)；[解析 ADR](adr/0001-vscode-xml-outline.md)；[验收记录](vscode-verification.md) | 真实宿主数据与设计复核，补拍 Explorer 和 Outline | 源码、样例、说明和宿主测试已核对；截图待验收 |
 | 1-S | ShapeProvider 负责创建和读回；六种旧图形注册；图形自由接入 | [ShapeProvider 实现清单](shape-providers.md) | [测试提供者](../../tests/integration/shape-provider.test.ts) 覆盖注册、创建、显示、读回、缺省和容器约束；Phase 1 回归核对默认装配 | 实现完成；等待用户运行测试 |
-| 1-C | CLI Command 注册、分发、可扩展 help | 待实现 | 测试命令启停、已加载 help、未加载 unknown command 和旧文案 | 待验收 |
-| 1-T | TreeDecorator 追加行尾标签 | 待实现 | 根行、子树、普通节点的注册、调用与缺省；无装饰比对 | 待验收 |
-| 1-A | AttributeHandler 注册、调用和默认处理 | 待实现 | 联合键拒重、解析前命中、旧属性 fallback、未知属性报错 | 待验收 |
-| 1-D | 四个内核接口或抽象类，类式插件，公开依赖边界和默认装配 | 待实现 | 依赖与类实现复核；关闭可选插件仍启动，具备所有旧能力 | 待验收 |
-| 1-Doc | 扩展点清单列出职责、调用文件/函数、实现、禁用行为和异常 | 待实现 | 清单逐项对照代码和错误用例 | 待验收 |
+| 1-C | CLI Command 注册、分发、可扩展 help | [命令注册表与默认命令](cli-framework.md) | 插件命令启用前后、help、参数校验和 redo 保留 | 实现完成，待运行测试 |
+| 1-T | TreeDecorator 追加行尾标签 | [树标签契约与渲染入口](cli-framework.md) | 根、子树、普通节点行及冻结基线；逐字节回归 | 实现完成，待运行测试 |
+| 1-A | AttributeHandler 注册、调用和默认处理 | [属性注册与事务](cli-framework.md) | 重复联合键、失败回滚、原对象、整步撤销重做和 fallback | 实现完成，待运行测试 |
+| 1-D | 四个内核接口或抽象类，类式插件，公开依赖边界和默认装配 | [扩展入口与宿主装配](cli-framework.md) | 默认能力及公开依赖边界 | 静态核对完成，待运行测试 |
+| 1-Doc | 扩展点清单列出职责、调用文件/函数、实现、禁用行为和异常 | [扩展点清单](cli-framework.md) | 核对调用点和默认/报错行为 | 框架清单已更新 |
 | 2.1 | stats 深度优先，首次出现顺序，按叶/容器计数，不进历史 | 待实现 | 空画布、普通/复合容器、从列表最初顺序统计、历史不变 | 待验收 |
 | 2.2 | dir 语法、实际 cwd、直接项、隐藏项、稳定排序与输出；空目录和错误可恢复 | 待实现 | 隐藏项、混合项、错误、零参数、固定目录、符号链接和 read/save 后 cwd | 待验收 |
 | 2.3 | 两个独立命令包分别启停；dir 适配器、真实 FS、无文档和状态保护 | 待实现 | 替身和真实适配器；成功失败均保留 dirty/undo/redo；A/B 同字节，接入 diff | 待验收 |
@@ -24,10 +24,10 @@
 | 4-IO | box SVG 往返；缺插件降级；损坏 box 或重复 ID 原子拒绝 | 待实现 | 正常/缺插件/缺部件/类型错/重复 ID；失败保留旧文档，记录 ADR | 待验收 |
 | 4-Git | box 接入不改内核或既有插件 | 待实现 | §6.1 版本 B 会话及 A/B 接入提交 | 待验收 |
 | 5 | 两标签并存、实例状态、按注册序；dirty 内容比较和祖先传播 | 待实现 | 状态机、保存失败、标记顺序、无标签字节一致、渲染器零差异，记录 ADR | 待验收 |
-| 6-Load | A/B 共用注册、清单及回滚；动态加载、路径、启停、options | 待实现 | 覆盖包名和配置相对路径、分发顺序、跳过禁用项、相同 options、无硬编码检查 | 待验收 |
-| 6-Errors | 四类明确报错，重复、非法配置、模块求值和依赖失败；撤销后继续 | 待实现 | 断言各错误文案、暂存项不泄漏、成功插件保留、默认能力可运行 | 待验收 |
+| 6-Load | A/B 共用注册、清单及回滚；动态加载、路径、启停、options | [共享装配和配置](cli-framework.md) | [框架用例](../../tests/integration/plugin-framework.test.ts)覆盖两种入口、options 和相对路径、包名 | 实现完成，待运行测试 |
+| 6-Errors | 四类明确报错，重复、非法配置、模块求值和依赖失败；撤销后继续 | [PluginManager 与配置加载](cli-framework.md) | [真实 CLI 进程用例](../../tests/integration/plugin-framework.test.ts)覆盖六条诊断和失败后继续 | 实现完成，待运行测试 |
 | 6-Diff | A 仅一个旧顶层装配源码有修改；B 的已有运行源码无变化 | 待实现 | 核实注册入口与路径，记录同父 A/B 的全量及限定 diff | 待验收 |
 | 6-Bytes | A/B 三组回放逐字节一致，禁用可选插件对照 final | [基础回放材料](../transcript/README.md)，其余待实现 | §6 基础、§6.1 版本 B 和新增命令，固定同一 cwd 并将日志写到 cwd 外 | Phase 1 基线已捕获；A/B 待验收 |
 | 7-Docs | README、装配/模式、前后 PlantUML、≥3 ADR、AI 检查证据 | [架构基线](architecture.md)、[复核记录](review.md)，Phase 2 设计随阶段补充 | 核对文档与最终代码及演示一致 | 基线文档完成；其余待验收 |
-| 7-Metrics | 首次指标随框架；脚本按 `final` 与 `p2` 生成行数、文件职责与复杂度增量 | 待实现 | 内核/装配/插件分类，VSCode 单列，排除依赖和构建产物 | 待验收 |
+| 7-Metrics | 首次指标随框架；脚本按 `final` 与 `p2` 生成行数、文件职责与复杂度增量 | [Git 历史指标脚本](../../docs/metrics/report.mjs) | 校验分类、CLI/VSCode 分离及目标提交 | 脚本在 final 对当前 HEAD 已试跑；框架正式报告待提交后生成 |
 | 7-Git | 六个过程节点；同一远程仓库；最终标签 `p2` | 待实施 | 核对提交节点、演示分支、远程和旧标签位置 | 待验收 |

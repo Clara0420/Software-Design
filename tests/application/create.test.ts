@@ -1,3 +1,4 @@
+import { createBuiltinCommandRegistry } from '../../src/host/createBuiltinCommandRegistry.js';
 import { createBuiltinShapeFactory } from '../../src/host/createBuiltinShapeFactory.js';
 import { describe, expect, it } from 'vitest';
 import { EditorSession } from '../../src/application/EditorSession.js';
@@ -52,7 +53,7 @@ describe('creation application', () => {
     const inner = new Group('inner');
     outer.add(inner);
     doc.add(outer);
-    const dispatcher = new CommandDispatcher(session);
+    const dispatcher = new CommandDispatcher(createBuiltinCommandRegistry(session));
     expect(dispatcher.dispatch('create rect r 1 2 3 4 red in inner')).toBe('rect#r created in g#inner');
     expect(dispatcher.dispatch('tree')).toBe('svg (800x600)\n└── g#outer\n    └── g#inner\n        └── rect#r x=1 y=2 w=3 h=4 fill=red');
     expect(doc.findById('r')?.parent).toBe(inner);
@@ -64,7 +65,7 @@ it.each([
   ['line', '1 2 3 4'], ['text', '1 2 "words with spaces"'], ['g', ''],
 ])('creates %s at root or in a group and rejects ID/container errors atomically', (type, parameters) => {
   const session = new EditorSession(createBuiltinShapeFactory()); session.init();
-  const dispatcher = new CommandDispatcher(session);
+  const dispatcher = new CommandDispatcher(createBuiltinCommandRegistry(session));
   dispatcher.dispatch('create g parent');
   dispatcher.dispatch('create rect leaf 0 0 1 1');
   expect(dispatcher.dispatch(`create ${type} root ${parameters}`)).toBe(`${type}#root created`);
@@ -88,7 +89,7 @@ it.each([
 
 it('distinguishes quoted in values from the suffix and preserves whitespace and empty text', () => {
   const session = new EditorSession(createBuiltinShapeFactory()); session.init();
-  const dispatcher = new CommandDispatcher(session);
+  const dispatcher = new CommandDispatcher(createBuiltinCommandRegistry(session));
   dispatcher.dispatch('create g "parent space"');
   dispatcher.dispatch('create text t 0 0 "  in parent space  " in "parent space"');
   dispatcher.dispatch('create text empty 0 0 "" in "parent space"');

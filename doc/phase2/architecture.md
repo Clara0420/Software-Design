@@ -197,3 +197,64 @@ end
 Factory --> Parser : 已构造的子树
 @enduml
 ```
+
+### CLI 注册与装配
+
+```plantuml
+@startuml
+package Host {
+  [main]
+  [PluginManager]
+  [ConfigLoader]
+}
+package Presentation {
+  [CommandDispatcher]
+  [CommandRegistry]
+  [TreeFormatter]
+}
+package Application {
+  [EditorSession]
+  [AttributeRegistry]
+  [TreeDecoratorRegistry]
+}
+package Domain {
+  [ShapeFactory]
+}
+package Infrastructure {
+  [SvgParser]
+}
+[main] --> [ConfigLoader]
+[main] --> [PluginManager]
+[ConfigLoader] --> [PluginManager]
+[PluginManager] --> [CommandRegistry]
+[PluginManager] --> [AttributeRegistry]
+[PluginManager] --> [TreeDecoratorRegistry]
+[PluginManager] --> [ShapeFactory]
+[CommandDispatcher] --> [CommandRegistry]
+[TreeFormatter] --> [TreeDecoratorRegistry]
+[EditorSession] --> [AttributeRegistry]
+[EditorSession] --> [TreeDecoratorRegistry]
+[EditorSession] --> [ShapeFactory]
+[SvgParser] --> [ShapeFactory]
+@enduml
+```
+
+```plantuml
+@startuml
+participant "代码或配置入口" as Host
+participant PluginManager as Manager
+participant Plugin
+participant "暂存注册表" as Draft
+participant "生效注册表" as Live
+Host -> Manager : activate(manifest, instance, options)
+Manager -> Draft : 复制已发布贡献
+Manager -> Plugin : activate(context, options)
+Plugin -> Draft : 通过 context 注册
+Manager -> Draft : 比较四类实际新增名称与清单
+alt 全部通过
+  Manager -> Live : 一次发布
+else 激活、注册或清单失败
+  Manager --> Host : 诊断，丢弃暂存表
+end
+@enduml
+```

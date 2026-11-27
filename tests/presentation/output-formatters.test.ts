@@ -1,3 +1,4 @@
+import { createBuiltinCommandRegistry } from '../../src/host/createBuiltinCommandRegistry.js';
 import { createBuiltinShapeFactory } from '../../src/host/createBuiltinShapeFactory.js';
 import { describe, expect, it } from 'vitest';
 import { EditorSession } from '../../src/application/EditorSession.js';
@@ -5,7 +6,7 @@ import { CommandDispatcher } from '../../src/presentation/cli/CommandDispatcher.
 
 describe('CLI output formatters', () => {
   it('prints complete help without requiring a document', () => {
-    const cli = new CommandDispatcher(new EditorSession(createBuiltinShapeFactory()));
+    const cli = new CommandDispatcher(createBuiltinCommandRegistry(new EditorSession(createBuiltinShapeFactory())));
     const help = cli.dispatch('help');
     expect(help).toContain('Commands:\n  init [w] [h]');
     for (const command of ['read', 'save', 'canvas', 'create rect', 'create circle', 'create ellipse', 'create line', 'create text', 'create g', 'tree', 'show', 'move', 'set', 'scale', 'group', 'ungroup', 'addto', 'delete', 'front', 'back', 'undo', 'redo', 'help']) {
@@ -15,7 +16,7 @@ describe('CLI output formatters', () => {
   });
 
   it('shows every shape without expanding group descendants', () => {
-    const cli = new CommandDispatcher(new EditorSession(createBuiltinShapeFactory()));
+    const cli = new CommandDispatcher(createBuiltinCommandRegistry(new EditorSession(createBuiltinShapeFactory())));
     cli.dispatch('init');
     cli.dispatch('create g scene');
     cli.dispatch('create rect r 1 2 3 4 red in scene');
@@ -33,7 +34,7 @@ describe('CLI output formatters', () => {
   });
 
   it('prints assigned values for set, undo and redo and restores the parent on delete undo', () => {
-    const cli = new CommandDispatcher(new EditorSession(createBuiltinShapeFactory()));
+    const cli = new CommandDispatcher(createBuiltinCommandRegistry(new EditorSession(createBuiltinShapeFactory())));
     cli.dispatch('init');
     cli.dispatch('create g parent');
     cli.dispatch('create text t 0 0 "old" in parent');
