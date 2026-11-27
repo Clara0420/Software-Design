@@ -1,0 +1,14 @@
+dir
+init
+stats
+create g outer
+create circle c 0 0 1 in outer
+create rect r 0 0 1 1
+create g inside in outer
+create text t 0 0 "hello" in inside
+stats
+undo
+stats
+redo
+stats
+dir

@@ -1,0 +1,9 @@
+{
+  "name": "@svgframe/plugin-dir",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./dist/index.js",
+  "scripts": { "build:plugin": "tsc -p tsconfig.json" },
+  "contributes": { "commands": ["dir"] }
+}

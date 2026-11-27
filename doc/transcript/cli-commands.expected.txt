@@ -1,0 +1,19 @@
+svg-editor 0.1 — type 'help' for commands
+[DIR]  fixtures
+[FILE]  .hidden
+[FILE]  example.txt
+canvas 800x600 created
+(total 0, containers 0)
+g#outer created
+circle#c created in g#outer
+rect#r created
+g#inside created in g#outer
+text#t created in g#inside
+circle: 1  text: 1  rect: 1  (total 3, containers 2)
+text#t removed
+circle: 1  rect: 1  (total 2, containers 2)
+text#t created in g#inside
+circle: 1  text: 1  rect: 1  (total 3, containers 2)
+[DIR]  fixtures
+[FILE]  .hidden
+[FILE]  example.txt
