@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="120">
+  <g id="flow">
+    <g id="node">
+      <rect id="start" x="12" y="12" width="108" height="40" fill="#4a90d9"/>
+      <text x="24" y="38">Start</text>
+    </g>
+    <path id="edge" d="M 120 32 H 208" stroke="black"/>
+  </g>
+</svg>

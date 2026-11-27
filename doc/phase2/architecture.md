@@ -86,4 +86,59 @@ REPL --> User : 写入 stdout
 
 ## Phase 2 演进记录
 
-VSCode 的注册与回调图随扩展完成。框架稳定时在项目 README 增加 Phase 2 实际模块依赖图，并在此处补充公开扩展类图、插件注册校验时序以及属性事务时序。box 读回和 dirty 的关键流程在对应阶段补充。各图随实际接口更新，并与追踪矩阵和 ADR 互相引用。
+框架稳定时在项目 README 增加 Phase 2 实际模块依赖图，并在此处补充公开扩展类图、插件注册校验时序以及属性事务时序。box 读回和 dirty 的关键流程在对应阶段补充。各图随实际接口更新，并与追踪矩阵和 ADR 互相引用。
+
+### VSCode 扩展
+
+扩展 workspace 调用 VSCode API 和通用 XML 解析器。CLI 的四层边界与扩展彼此独立。
+
+```plantuml
+@startuml
+interface FileDecorationProvider
+interface DocumentSymbolProvider
+class SvgFileDecorationProvider
+class SvgDocumentSymbolProvider
+class SvgOutlineParser
+class SaxesParser
+class "activate(context)" as Activate
+SvgFileDecorationProvider ..|> FileDecorationProvider
+SvgDocumentSymbolProvider ..|> DocumentSymbolProvider
+Activate ..> SvgFileDecorationProvider : 注册装饰
+Activate ..> SvgDocumentSymbolProvider : 注册符号
+SvgDocumentSymbolProvider *-- SvgOutlineParser
+SvgOutlineParser ..> SaxesParser : 每次解析创建
+@enduml
+```
+
+```plantuml
+@startuml
+participant "VSCode 宿主" as Host
+participant activate as Activate
+participant SvgFileDecorationProvider as Badge
+participant "workspace.fs" as FS
+participant SvgDocumentSymbolProvider as Symbols
+participant SvgOutlineParser as Parser
+Host -> Activate : onStartupFinished
+Activate -> Host : registerFileDecorationProvider(Badge)
+Activate -> Host : registerDocumentSymbolProvider(selector, Symbols)
+group Explorer 请求装饰
+  Host -> Badge : provideFileDecoration(uri, token)
+  opt 是 SVG 后缀且未取消
+    Badge -> FS : stat(uri)
+    FS --> Badge : 文件类型或错误
+  end
+  Badge --> Host : 可选 FileDecoration
+end
+group Outline 请求当前符号
+  Host -> Symbols : provideDocumentSymbols(document, token)
+  Symbols -> Parser : parse(document.getText())
+  alt XML 完整且根为 SVG
+    Parser --> Symbols : 节点和源码偏移
+    Symbols --> Host : DocumentSymbol[]，包含选择范围
+  else XML 不完整或非 SVG
+    Parser --> Symbols : 空列表
+    Symbols --> Host : 空列表
+  end
+end
+@enduml
+```

@@ -1,0 +1,26 @@
+{
+  "name": "svg-file-tools",
+  "displayName": "SVG File Tools",
+  "description": "SVG file decorations and native document outline for VS Code.",
+  "version": "0.0.1",
+  "private": true,
+  "publisher": "svgframe",
+  "type": "commonjs",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "main": "./dist/src/extension.js",
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test:host": "node scripts/run-host-test.cjs"
+  },
+  "devDependencies": {
+    "@types/vscode": "1.85.0"
+  },
+  "dependencies": {
+    "saxes": "6.0.0"
+  }
+}

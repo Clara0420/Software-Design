@@ -1,0 +1,1 @@
+This folder ends in .svg, but is not an SVG file.

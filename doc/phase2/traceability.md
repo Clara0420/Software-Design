@@ -5,10 +5,10 @@
 | ID | 要求 | 实现或交付证据 | 测试或验收 | 结果 |
 | --- | --- | --- | --- | --- |
 | P1-REG | Phase 1 命令、状态、错误、SVG、历史兼容 | 原四层源码和 [`final` 回放基准](../transcript/README.md) | 原有 156 个测试与 [§6 逐字节回放](../../tests/integration/phase1-regression.test.ts) | 基线通过：类型检查、构建、157 个测试，以及与独立构建的 `final` 比对；关闭可选插件的回归留待框架节点 |
-| A.1 | 仅 SVG 文件有 Explorer 的 `[]` 装饰，文件不变 | 待实现 | SVG、普通文件、同后缀目录、标记实机截图与内容对照 | 待验收 |
-| A.2a | 原生 Outline 显示根、嵌套和叶，有 ID 时显示 `标签#id`，支持定位 | 待实现 | 先记录原生观察，再测分组、无 ID、源码范围及实机定位 | 待验收 |
-| A.2b | 编辑后更新；XML 不完整不崩溃 | 待实现 | 同一文档编辑、损坏和修复后的实机验证与测试 | 待验收 |
-| A.3 | 扩展源码、启动步骤、样例及截图；注册回调、Decorator/Adapter、CLI 复用分析 | 待实现 | 实际运行 + 逐条 doc review | 待验收 |
+| A.1 | 仅 SVG 文件有 Explorer 的 `[]` 装饰，文件不变 | [SvgFileDecorationProvider.provideFileDecoration](../../extensions/vscode-svg/src/SvgFileDecorationProvider.ts)；[activate](../../extensions/vscode-svg/src/extension.ts) | [真实宿主测试](../../extensions/vscode-svg/test/host/badge.ts)：文件、目录、缺失、取消及字节不变 | VSCode 1.148.0 宿主测试通过；Explorer 截图待验收 |
+| A.2a | 原生 Outline 显示根、嵌套和叶，有 ID 时显示 `标签#id`，支持定位 | [SvgDocumentSymbolProvider.provideDocumentSymbols](../../extensions/vscode-svg/src/SvgDocumentSymbolProvider.ts)；[原生基线](vscode-verification.md) | [outline 宿主测试](../../extensions/vscode-svg/test/host/outline.ts) 验证层级、无 ID、标签选择和元素范围 | 宿主测试通过；点击定位截图待验收 |
+| A.2b | 编辑后更新；XML 不完整不崩溃 | [SvgOutlineParser.parse](../../extensions/vscode-svg/src/SvgOutlineParser.ts)；提供者读取当前文档 | [outline 宿主测试](../../extensions/vscode-svg/test/host/outline.ts) 在同一未保存文档中编辑、损坏和修复 | 宿主测试通过 |
+| A.3 | 扩展源码、启动步骤、样例及截图；注册回调、Decorator/Adapter、CLI 复用分析 | [扩展 README、示例与运行方式](../../extensions/vscode-svg/README.md)；[解析 ADR](adr/0001-vscode-xml-outline.md)；[验收记录](vscode-verification.md) | 真实宿主数据与设计复核，补拍 Explorer 和 Outline | 源码、样例、说明和宿主测试已核对；截图待验收 |
 | 1-S | ShapeProvider 负责创建和读回；六种旧图形注册；图形自由接入 | 待实现 | 测试提供者注册、调用、禁用；默认六种图形与通用容器保护 | 待验收 |
 | 1-C | CLI Command 注册、分发、可扩展 help | 待实现 | 测试命令启停、已加载 help、未加载 unknown command 和旧文案 | 待验收 |
 | 1-T | TreeDecorator 追加行尾标签 | 待实现 | 根行、子树、普通节点的注册、调用与缺省；无装饰比对 | 待验收 |

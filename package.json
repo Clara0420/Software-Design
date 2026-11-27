@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
+  "workspaces": ["extensions/vscode-svg"],
   "engines": {
     "node": ">=24 <25"
   },
