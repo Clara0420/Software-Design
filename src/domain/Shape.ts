@@ -1,7 +1,7 @@
 import { ShapeCollection } from './ShapeCollection.js';
 import type { Document } from './Document.js';
-import type { Group } from './Group.js';
-import type { ShapeVisitor } from './ShapeVisitor.js';
+import type { ContainerShape } from './ContainerShape.js';
+import type { ShapeDescription } from './ShapeDescription.js';
 
 export interface AttributeBinding {
   readonly kind: 'number' | 'string';
@@ -24,13 +24,17 @@ export abstract class Shape {
   }
 
   get id(): string { return this.#id; }
-  get parent(): Group | Document | undefined { return ShapeCollection.parentOf(this); }
+  get parent(): ContainerShape | Document | undefined { return ShapeCollection.parentOf(this); }
   get children(): readonly Shape[] { return Object.freeze([]); }
   get fill(): string | undefined { return this.#fill; }
   get stroke(): string | undefined { return this.#stroke; }
   get strokeWidth(): number | undefined { return this.#strokeWidth; }
 
-  abstract accept<T>(visitor: ShapeVisitor<T>): T;
+  abstract get type(): string;
+  get svgTag(): string { return this.type; }
+  get svgKind(): string | undefined { return undefined; }
+
+  abstract describe(): ShapeDescription;
 
   /** Opaque position memento; restoring never exposes mutable geometry fields. */
   abstract savePosition(): () => void;

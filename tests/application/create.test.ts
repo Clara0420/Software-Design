@@ -1,15 +1,16 @@
+import { createBuiltinShapeFactory } from '../../src/host/createBuiltinShapeFactory.js';
 import { describe, expect, it } from 'vitest';
 import { EditorSession } from '../../src/application/EditorSession.js';
 import { CreateCommand } from '../../src/application/commands/CreateCommand.js';
-import { Group } from '../../src/domain/Group.js';
-import { Rectangle } from '../../src/domain/Rectangle.js';
+import { Group } from '../../src/plugins/builtin-shapes/Group.js';
+import { Rectangle } from '../../src/plugins/builtin-shapes/Rectangle.js';
 import { CommandDispatcher } from '../../src/presentation/cli/CommandDispatcher.js';
 
 const geometry = { x: 1, y: 2, width: 3, height: 4 };
 
 describe('creation application', () => {
   it('preserves document identity on failed init or create', () => {
-    const session = new EditorSession();
+    const session = new EditorSession(createBuiltinShapeFactory());
     expect(() => session.create('rect', 'r', geometry)).toThrow('no document');
     const doc = session.init();
     const r = session.create('rect', 'r', geometry);
@@ -20,7 +21,7 @@ describe('creation application', () => {
   });
 
   it('supports command execution, undo and re-execution with the same object', () => {
-    const session = new EditorSession();
+    const session = new EditorSession(createBuiltinShapeFactory());
     const doc = session.init();
     const r = new Rectangle('r', 1, 2, 3, 4);
     const command = new CreateCommand(doc, r);
@@ -35,7 +36,7 @@ describe('creation application', () => {
   });
 
   it('does not mark a failed command executed or undo an existing shape', () => {
-    const session = new EditorSession();
+    const session = new EditorSession(createBuiltinShapeFactory());
     const doc = session.init();
     const original = session.create('rect', 'r', geometry);
     const command = new CreateCommand(doc, new Rectangle('r', 0, 0, 1, 1));
@@ -45,7 +46,7 @@ describe('creation application', () => {
   });
 
   it('creates into an existing nested group and formats its tree without tag switches', () => {
-    const session = new EditorSession();
+    const session = new EditorSession(createBuiltinShapeFactory());
     const doc = session.init();
     const outer = new Group('outer');
     const inner = new Group('inner');
@@ -62,7 +63,7 @@ it.each([
   ['rect', '1 2 3 4'], ['circle', '1 2 3'], ['ellipse', '1 2 3 4'],
   ['line', '1 2 3 4'], ['text', '1 2 "words with spaces"'], ['g', ''],
 ])('creates %s at root or in a group and rejects ID/container errors atomically', (type, parameters) => {
-  const session = new EditorSession(); session.init();
+  const session = new EditorSession(createBuiltinShapeFactory()); session.init();
   const dispatcher = new CommandDispatcher(session);
   dispatcher.dispatch('create g parent');
   dispatcher.dispatch('create rect leaf 0 0 1 1');
@@ -86,7 +87,7 @@ it.each([
 });
 
 it('distinguishes quoted in values from the suffix and preserves whitespace and empty text', () => {
-  const session = new EditorSession(); session.init();
+  const session = new EditorSession(createBuiltinShapeFactory()); session.init();
   const dispatcher = new CommandDispatcher(session);
   dispatcher.dispatch('create g "parent space"');
   dispatcher.dispatch('create text t 0 0 "  in parent space  " in "parent space"');

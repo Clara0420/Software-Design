@@ -1,5 +1,4 @@
-import { Shape, type AttributeBinding } from './Shape.js';
-import type { ShapeVisitor } from './ShapeVisitor.js';
+import { Shape, type AttributeBinding, type ShapeDescription } from '../../plugin-api.js';
 
 export class Circle extends Shape {
   #cx: number;
@@ -20,7 +19,11 @@ export class Circle extends Shape {
   get cy(): number { return this.#cy; }
   get r(): number { return this.#r; }
 
-  override accept<T>(visitor: ShapeVisitor<T>): T { return visitor.circle(this); }
+  override get type(): string { return 'circle'; }
+
+  override describe(): ShapeDescription {
+    return { fields: { cx: this.cx, cy: this.cy, r: this.r }, position: [[this.cx, this.cy]] };
+  }
 
   override savePosition(): () => void {
     const cx = this.#cx; const cy = this.#cy;

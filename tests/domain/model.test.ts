@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { Document } from '../../src/domain/Document.js';
-import { Group } from '../../src/domain/Group.js';
-import { Rectangle } from '../../src/domain/Rectangle.js';
+import { Group } from '../../src/plugins/builtin-shapes/Group.js';
+import { Rectangle } from '../../src/plugins/builtin-shapes/Rectangle.js';
 import type { Shape } from '../../src/domain/Shape.js';
 
 const rect = (id: string) => new Rectangle(id, 10, 20, 30, 40);

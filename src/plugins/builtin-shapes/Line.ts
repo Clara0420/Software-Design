@@ -1,5 +1,4 @@
-import { Shape, type AttributeBinding } from './Shape.js';
-import type { ShapeVisitor } from './ShapeVisitor.js';
+import { Shape, type AttributeBinding, type ShapeDescription } from '../../plugin-api.js';
 
 export class Line extends Shape {
   #x1: number;
@@ -23,7 +22,12 @@ export class Line extends Shape {
   get x2(): number { return this.#x2; }
   get y2(): number { return this.#y2; }
 
-  override accept<T>(visitor: ShapeVisitor<T>): T { return visitor.line(this); }
+  override get type(): string { return 'line'; }
+
+  override describe(): ShapeDescription {
+    return { fields: { x1: this.x1, y1: this.y1, x2: this.x2, y2: this.y2 },
+      position: [[this.x1, this.y1], [this.x2, this.y2]], treeUsesPosition: true };
+  }
 
   override savePosition(): () => void {
     const x1 = this.#x1; const y1 = this.#y1; const x2 = this.#x2; const y2 = this.#y2;

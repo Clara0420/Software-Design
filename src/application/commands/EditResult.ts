@@ -1,5 +1,5 @@
 import type { Shape } from '../../domain/Shape.js';
-import type { Group } from '../../domain/Group.js';
+import type { ContainerShape } from '../../domain/ContainerShape.js';
 import type { Document } from '../../domain/Document.js';
 
 /** Structured feedback; terminal wording belongs to Presentation. */
@@ -27,7 +27,7 @@ export type EditResult = {
 } | {
   readonly action: 'added to' | 'returned to';
   readonly shape: Shape;
-  readonly container: Group | Document;
+  readonly container: ContainerShape | Document;
 } | {
   readonly action: 'deleted' | 'restored' | 'brought to front' | 'sent to back' | 'order restored';
   readonly shape: Shape;

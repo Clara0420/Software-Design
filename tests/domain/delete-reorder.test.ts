@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { Document } from '../../src/domain/Document.js';
-import { Group } from '../../src/domain/Group.js';
+import { Group } from '../../src/plugins/builtin-shapes/Group.js';
 
 describe('delete and reorder plans', () => {
   it('rejects foreign and detached shapes without modifying either document', () => {

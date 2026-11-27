@@ -1,6 +1,6 @@
 import type { Shape } from './Shape.js';
 import { ShapeCollection } from './ShapeCollection.js';
-import { Group } from './Group.js';
+import { ContainerShape } from './ContainerShape.js';
 import { TreeChange } from './TreeChange.js';
 
 export class Document {
@@ -28,7 +28,7 @@ export class Document {
   remove(shape: Shape): void { this.#shapes.remove(shape); }
   findById(id: string): Shape | undefined { return this.#shapes.findById(id); }
 
-  planGroup(group: Group, shapes: readonly Shape[]): TreeChange {
+  planGroup(group: ContainerShape, shapes: readonly Shape[]): TreeChange {
     if (group.parent || group.children.length) throw new Error('new group must be empty and detached');
     if (this.findById(group.id)) throw new Error(`id already exists: ${group.id}`);
     if (shapes.length === 0) throw new Error('group requires at least one shape');
@@ -37,7 +37,7 @@ export class Document {
     for (const shape of shapes) {
       this.requireMember(shape);
       let parent = shape.parent;
-      while (parent instanceof Group) {
+      while (parent instanceof ContainerShape) {
         if (selected.has(parent)) throw new Error(`cannot group a container into its own descendant: ${parent.id}`);
         parent = parent.parent;
       }
@@ -53,12 +53,12 @@ export class Document {
     visit(this.children);
     let destination = ordered[0]!.parent!;
     while (!ordered.every(shape => this.isWithin(shape, destination))) {
-      destination = (destination as Group).parent!;
+      destination = (destination as ContainerShape).parent!;
     }
     let branch = ordered[0]!;
-    while (branch.parent !== destination) branch = branch.parent as Group;
+    while (branch.parent !== destination) branch = branch.parent as ContainerShape;
     const position = destination.children.indexOf(branch);
-    const changes = new Map<Group | Document, readonly Shape[]>();
+    const changes = new Map<ContainerShape | Document, readonly Shape[]>();
     for (const shape of ordered) {
       const parent = shape.parent!;
       changes.set(parent, parent.children.filter(child => !selected.has(child)));
@@ -70,23 +70,24 @@ export class Document {
     return new TreeChange(changes);
   }
 
-  planUngroup(group: Group): TreeChange {
+  planUngroup(group: ContainerShape): TreeChange {
     this.requireMember(group);
+    if (!group.canUngroup) throw new Error(`cannot ungroup composite shape: ${group.id}`);
     const parent = group.parent!;
     if (parent === this) throw new Error(`cannot ungroup top-level container: ${group.id}`);
     const children = [...parent.children];
     children.splice(children.indexOf(group), 1, ...group.children);
-    return new TreeChange(new Map<Group | Document, readonly Shape[]>([[parent, children], [group, []]]));
+    return new TreeChange(new Map<ContainerShape | Document, readonly Shape[]>([[parent, children], [group, []]]));
   }
 
-  planAddTo(group: Group, shape: Shape): TreeChange {
+  planAddTo(group: ContainerShape, shape: Shape): TreeChange {
     this.requireMember(group);
     this.requireMember(shape);
     if (shape === group || this.isWithin(group, shape)) {
       throw new Error(`cannot group a container into its own descendant: ${shape.id}`);
     }
     const parent = shape.parent!;
-    const changes = new Map<Group | Document, readonly Shape[]>();
+    const changes = new Map<ContainerShape | Document, readonly Shape[]>();
     changes.set(parent, parent.children.filter(child => child !== shape));
     changes.set(group, [...group.children.filter(child => child !== shape), shape]);
     return new TreeChange(changes);
@@ -95,7 +96,7 @@ export class Document {
   planDelete(shape: Shape): TreeChange {
     this.requireMember(shape);
     const parent = shape.parent!;
-    return new TreeChange(new Map<Group | Document, readonly Shape[]>([
+    return new TreeChange(new Map<ContainerShape | Document, readonly Shape[]>([
       [parent, parent.children.filter(child => child !== shape)],
     ]));
   }
@@ -106,7 +107,7 @@ export class Document {
     const siblings = parent.children.filter(child => child !== shape);
     if (edge === 'front') siblings.push(shape);
     else siblings.unshift(shape);
-    return new TreeChange(new Map<Group | Document, readonly Shape[]>([[parent, siblings]]));
+    return new TreeChange(new Map<ContainerShape | Document, readonly Shape[]>([[parent, siblings]]));
   }
 
   private requireMember(shape: Shape): void {
@@ -117,7 +118,7 @@ export class Document {
     let parent = shape.parent;
     while (parent) {
       if (parent === container) return true;
-      parent = parent instanceof Group ? parent.parent : undefined;
+      parent = parent instanceof ContainerShape ? parent.parent : undefined;
     }
     return false;
   }

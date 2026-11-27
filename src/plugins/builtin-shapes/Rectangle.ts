@@ -1,5 +1,4 @@
-import { Shape, type AttributeBinding } from './Shape.js';
-import type { ShapeVisitor } from './ShapeVisitor.js';
+import { Shape, type AttributeBinding, type ShapeDescription } from '../../plugin-api.js';
 
 export class Rectangle extends Shape {
   #x: number;
@@ -23,7 +22,12 @@ export class Rectangle extends Shape {
   get width(): number { return this.#width; }
   get height(): number { return this.#height; }
 
-  override accept<T>(visitor: ShapeVisitor<T>): T { return visitor.rectangle(this); }
+  override get type(): string { return 'rect'; }
+
+  override describe(): ShapeDescription {
+    return { fields: { x: this.x, y: this.y, width: this.width, height: this.height },
+      position: [[this.x, this.y]], treeFields: { x: this.x, y: this.y, w: this.width, h: this.height } };
+  }
 
   override savePosition(): () => void {
     const x = this.#x; const y = this.#y;

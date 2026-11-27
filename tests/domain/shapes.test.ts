@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { ShapeFactory } from '../../src/domain/ShapeFactory.js';
-import { Circle } from '../../src/domain/Circle.js';
-import { Ellipse } from '../../src/domain/Ellipse.js';
-import { Line } from '../../src/domain/Line.js';
-import { TextShape } from '../../src/domain/TextShape.js';
-import { Group } from '../../src/domain/Group.js';
-import { Rectangle } from '../../src/domain/Rectangle.js';
-import type { ShapeParameters } from '../../src/domain/ShapeFactory.js';
+import { createBuiltinShapeFactory } from '../../src/host/createBuiltinShapeFactory.js';
+import { Circle } from '../../src/plugins/builtin-shapes/Circle.js';
+import { Ellipse } from '../../src/plugins/builtin-shapes/Ellipse.js';
+import { Line } from '../../src/plugins/builtin-shapes/Line.js';
+import { TextShape } from '../../src/plugins/builtin-shapes/TextShape.js';
+import { Group } from '../../src/plugins/builtin-shapes/Group.js';
+import { Rectangle } from '../../src/plugins/builtin-shapes/Rectangle.js';
+import type { ShapeParameters } from '../../src/plugin-api.js';
 
-const factory = new ShapeFactory();
+const factory = createBuiltinShapeFactory();
 const cases: [string, ShapeParameters, Function][] = [
   ['rect', { x: 1, y: 2, width: 3, height: 4 }, Rectangle],
   ['circle', { cx: 1, cy: 2, r: 3 }, Circle],

@@ -1,17 +1,17 @@
 import type { Document } from '../../domain/Document.js';
-import { Group } from '../../domain/Group.js';
+import type { ContainerShape } from '../../domain/ContainerShape.js';
 import type { Shape } from '../../domain/Shape.js';
 import type { TreeChange } from '../../domain/TreeChange.js';
 import type { Command } from './Command.js';
 import type { EditResult } from './EditResult.js';
 
 export class GroupCommand implements Command<EditResult> {
-  readonly #group: Group;
+  readonly #group: ContainerShape;
   readonly #shapes: readonly Shape[];
   #change: TreeChange | undefined;
 
-  constructor(private readonly document: Document, id: string, shapes: readonly Shape[]) {
-    this.#group = new Group(id);
+  constructor(private readonly document: Document, group: ContainerShape, shapes: readonly Shape[]) {
+    this.#group = group;
     this.#shapes = [...shapes];
   }
 

@@ -1,7 +1,8 @@
 import { Document } from '../domain/Document.js';
-import { Group } from '../domain/Group.js';
+import { ContainerShape } from '../domain/ContainerShape.js';
 import type { Shape } from '../domain/Shape.js';
-import { ShapeFactory, type ShapeParameters, type ParameterSpec } from '../domain/ShapeFactory.js';
+import type { ShapeFactory } from '../domain/ShapeFactory.js';
+import type { ShapeParameters, ParameterSpec } from '../domain/ShapeProvider.js';
 import { CreateCommand } from './commands/CreateCommand.js';
 import { MoveCommand } from './commands/MoveCommand.js';
 import { SetCommand } from './commands/SetCommand.js';
@@ -24,7 +25,7 @@ export class EditorSession {
   readonly #history = new CommandHistory<EditResult>();
 
   constructor(
-    private readonly factory = new ShapeFactory(),
+    private readonly factory: ShapeFactory,
     private readonly repository?: DocumentRepository,
   ) {}
 
@@ -67,15 +68,17 @@ export class EditorSession {
     return document;
   }
 
+  get shapeTypes(): readonly string[] { return this.factory.types; }
+
   parametersFor(type: string): readonly ParameterSpec[] { return this.factory.parametersFor(type); }
 
   create(type: string, id: string, geometry: ShapeParameters, containerId?: string): Shape {
     const document = this.document;
-    let parent: Document | Group = document;
+    let parent: Document | ContainerShape = document;
     if (containerId !== undefined) {
       const target = document.findById(containerId);
       if (!target) throw new Error(`no such container: ${containerId}`);
-      if (!(target instanceof Group)) throw new Error(`not a container: ${containerId}`);
+      if (!(target instanceof ContainerShape)) throw new Error(`not a container: ${containerId}`);
       parent = target;
     }
     const shape = this.factory.create(type, id, geometry);
@@ -111,15 +114,16 @@ export class EditorSession {
 
   group(id: string, ids: readonly string[]): EditResult {
     const document = this.document;
-    return this.#history.execute(new GroupCommand(document, id, ids.map(value => this.findById(value))));
+    const shapes = ids.map(value => this.findById(value));
+    return this.#history.execute(new GroupCommand(document, this.factory.createGroup(id), shapes));
   }
 
   ungroup(id: string): EditResult {
-    return this.#history.execute(new UngroupCommand(this.document, this.findGroup(id)));
+    return this.#history.execute(new UngroupCommand(this.document, this.findContainer(id)));
   }
 
   addTo(groupId: string, id: string): EditResult {
-    return this.#history.execute(new AddToCommand(this.document, this.findGroup(groupId), this.findById(id)));
+    return this.#history.execute(new AddToCommand(this.document, this.findContainer(groupId), this.findById(id)));
   }
 
   delete(id: string): EditResult {
@@ -134,9 +138,9 @@ export class EditorSession {
     return this.#history.execute(new ReorderCommand(this.document, this.findById(id), 'back'));
   }
 
-  private findGroup(id: string): Group {
+  private findContainer(id: string): ContainerShape {
     const shape = this.findById(id);
-    if (!(shape instanceof Group)) throw new Error(`not a container: ${id}`);
+    if (!(shape instanceof ContainerShape)) throw new Error(`not a container: ${id}`);
     return shape;
   }
 

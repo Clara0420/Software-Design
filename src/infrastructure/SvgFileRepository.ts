@@ -1,12 +1,12 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import type { DocumentRepository, LoadedDocument } from '../application/ports/DocumentRepository.js';
 import type { Document } from '../domain/Document.js';
-import { SvgParser } from './svg/SvgParser.js';
+import type { SvgParser } from './svg/SvgParser.js';
 import { SvgSerializer } from './svg/SvgSerializer.js';
 
 export class SvgFileRepository implements DocumentRepository {
   constructor(
-    private readonly parser = new SvgParser(),
+    private readonly parser: SvgParser,
     private readonly serializer = new SvgSerializer(),
   ) {}
 

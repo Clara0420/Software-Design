@@ -142,3 +142,58 @@ group Outline 请求当前符号
 end
 @enduml
 ```
+
+### CLI 图形扩展
+
+宿主提供默认注册集合。应用层和 SVG 读取共享同一个注册表；输出模块消费公共领域模型的只读数据。
+
+```plantuml
+@startuml
+interface ShapeProvider
+class ShapeFactory
+class BuiltinShapeProvider
+class EditorSession
+class SvgParser
+class SvgSerializer
+abstract class Shape
+abstract class ContainerShape
+class ShapeCollection
+class TreeFormatter
+ShapeFactory o-- ShapeProvider : 注册
+BuiltinShapeProvider ..|> ShapeProvider
+ShapeProvider ..> Shape : 创建或读回
+ContainerShape --|> Shape
+ContainerShape *-- ShapeCollection
+ShapeCollection ..> ContainerShape : 校验候选子节点
+EditorSession --> ShapeFactory
+SvgParser --> ShapeFactory
+SvgSerializer ..> Shape : 只读数据
+TreeFormatter ..> Shape : 只读数据
+@enduml
+```
+
+```plantuml
+@startuml
+participant SvgParser as Parser
+participant ShapeFactory as Factory
+participant ShapeProvider as Provider
+participant ContainerShape as Container
+participant ShapeCollection as Model
+Parser -> Factory : readSvg(input, readStyles)
+Factory -> Factory : 按标签和 data-kind 查找，或使用默认标签映射
+alt 自定义读回
+  Factory -> Provider : read(input)
+else 依据参数方案读回
+  Factory -> Provider : create(id, parameters, createShape)
+end
+Provider --> Factory : 未挂接的 Shape
+opt 容器
+  Factory -> Parser : input.readChildren()
+  Parser --> Factory : 已解析子树
+  Factory -> Container : replaceChildren(children)
+  Container -> Model : 验证候选树并挂接
+  Model -> Container : validateChildren(proposed)
+end
+Factory --> Parser : 已构造的子树
+@enduml
+```

@@ -1,14 +1,15 @@
+import { createBuiltinShapeFactory } from '../../src/host/createBuiltinShapeFactory.js';
 import { describe, expect, it } from 'vitest';
 import { EditorSession } from '../../src/application/EditorSession.js';
 import { CommandDispatcher } from '../../src/presentation/cli/CommandDispatcher.js';
-import { Group } from '../../src/domain/Group.js';
+import { Group } from '../../src/plugins/builtin-shapes/Group.js';
 import type { Shape } from '../../src/domain/Shape.js';
 import { GroupCommand } from '../../src/application/commands/GroupCommand.js';
 import { UngroupCommand } from '../../src/application/commands/UngroupCommand.js';
 import { AddToCommand } from '../../src/application/commands/AddToCommand.js';
 
 const setup = (lines: string[]) => {
-  const session = new EditorSession(); const cli = new CommandDispatcher(session);
+  const session = new EditorSession(createBuiltinShapeFactory()); const cli = new CommandDispatcher(session);
   cli.dispatch('init'); for (const line of lines) cli.dispatch(line);
   return { session, cli };
 };
@@ -184,14 +185,14 @@ it('composes structural operations with move/set/scale and restores the complete
 it('guards command execution state and does not enable undo after validation failure', () => {
   const { session } = setup(['create g parent', 'create g nested in parent', 'create g leaf in nested', 'create g other']);
   const parent = session.findById('parent') as Group; const nested = session.findById('nested') as Group;
-  const commands = [new GroupCommand(session.document, 'new', [session.findById('leaf')]), new UngroupCommand(session.document, nested), new AddToCommand(session.document, parent, session.findById('other'))];
+  const commands = [new GroupCommand(session.document, new Group('new'), [session.findById('leaf')]), new UngroupCommand(session.document, nested), new AddToCommand(session.document, parent, session.findById('other'))];
   for (const command of commands) {
     expect(() => command.undo()).toThrow('has not been executed');
     command.execute(); expect(() => command.execute()).toThrow('already executed');
     command.undo(); expect(() => command.undo()).toThrow('has not been executed');
     command.execute(); command.undo(); checkTree(session);
   }
-  for (const command of [new GroupCommand(session.document, 'parent', [nested]), new UngroupCommand(session.document, parent), new AddToCommand(session.document, nested, parent)]) {
+  for (const command of [new GroupCommand(session.document, new Group('parent'), [nested]), new UngroupCommand(session.document, parent), new AddToCommand(session.document, nested, parent)]) {
     expect(() => command.execute()).toThrow(); expect(() => command.undo()).toThrow('has not been executed'); checkTree(session);
   }
 });

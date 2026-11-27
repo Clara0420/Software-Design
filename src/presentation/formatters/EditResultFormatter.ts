@@ -1,61 +1,41 @@
 import type { EditResult } from '../../application/commands/EditResult.js';
-import type { ShapeVisitor } from '../../domain/ShapeVisitor.js';
-import type { Rectangle } from '../../domain/Rectangle.js';
-import type { Circle } from '../../domain/Circle.js';
-import type { Ellipse } from '../../domain/Ellipse.js';
-import type { Line } from '../../domain/Line.js';
-import type { TextShape } from '../../domain/TextShape.js';
-import type { Group } from '../../domain/Group.js';
+import { formatPosition } from './shapeFormatting.js';
 
-interface Description {
-  readonly label: string;
-  readonly position?: string;
-}
-
-export class EditResultFormatter implements ShapeVisitor<Description> {
+export class EditResultFormatter {
   format(result: EditResult): string {
-    const description = result.shape.accept(this);
+    const { shape } = result;
+    const label = `${shape.type}#${shape.id}`;
     if ('count' in result) {
       return result.action === 'grouped'
-        ? `${description.label} created with ${result.count} children`
-        : `${description.label} ${result.action}`;
+        ? `${label} created with ${result.count} children`
+        : `${label} ${result.action}`;
     }
     if ('container' in result) {
-      return `${description.label} ${result.action} ${'id' in result.container ? `g#${result.container.id}` : 'svg'}`;
+      return `${label} ${result.action} ${this.parentLabel(result.container)}`;
     }
     if ('attribute' in result) {
       const value = typeof result.value === 'string' ? JSON.stringify(result.value) : String(result.value);
-      return `${description.label} ${result.action}: ${result.attribute}=${value}`;
+      return `${label} ${result.action}: ${result.attribute}=${value}`;
     }
-    if ('factor' in result) return `${description.label} ${result.action}${result.action === 'scaled' ? ` by ${result.factor}` : ''}`;
-    if (!('dx' in result)) {
-      const parent = result.shape.parent;
-      const suffix = result.action === 'created' && parent && 'id' in parent
-        ? ` in g#${parent.id}`
-        : result.action === 'restored' && parent
-          ? ` into ${'id' in parent ? `g#${parent.id}` : 'svg'}`
-          : '';
-      return `${description.label} ${result.action}${suffix}`;
+    if ('factor' in result) return `${label} ${result.action}${result.action === 'scaled' ? ` by ${result.factor}` : ''}`;
+    if ('dx' in result) {
+      const { position } = shape.describe();
+      const location = position ? `to ${formatPosition(position)}` : `by (${result.dx},${result.dy})`;
+      return `${label} ${result.action} ${location}`;
     }
-    const location = description.position === undefined
-      ? `by (${result.dx},${result.dy})` : `to ${description.position}`;
-    return `${description.label} ${result.action} ${location}`;
+
+    const parent = shape.parent;
+    const parentSuffix = result.action === 'created' && parent && 'id' in parent
+      ? ` in ${this.parentLabel(parent)}`
+      : result.action === 'restored' && parent
+        ? ` into ${this.parentLabel(parent)}`
+        : '';
+    const parts = result.action === 'created' ? shape.describe().createdParts : undefined;
+    const partsSuffix = parts?.length ? ` (${parts.map(part => `${part.type}#${part.id}`).join(' + ')})` : '';
+    return `${label} ${result.action}${parentSuffix}${partsSuffix}`;
   }
 
-  rectangle(shape: Rectangle): Description {
-    return { label: `rect#${shape.id}`, position: `(${shape.x},${shape.y})` };
+  private parentLabel(parent: NonNullable<EditResult['shape']['parent']>): string {
+    return 'id' in parent ? `${parent.svgTag}#${parent.id}` : 'svg';
   }
-  circle(shape: Circle): Description {
-    return { label: `circle#${shape.id}`, position: `(${shape.cx},${shape.cy})` };
-  }
-  ellipse(shape: Ellipse): Description {
-    return { label: `ellipse#${shape.id}`, position: `(${shape.cx},${shape.cy})` };
-  }
-  line(shape: Line): Description {
-    return { label: `line#${shape.id}`, position: `(${shape.x1},${shape.y1}) -> (${shape.x2},${shape.y2})` };
-  }
-  text(shape: TextShape): Description {
-    return { label: `text#${shape.id}`, position: `(${shape.x},${shape.y})` };
-  }
-  group(shape: Group): Description { return { label: `g#${shape.id}` }; }
 }

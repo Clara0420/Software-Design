@@ -96,7 +96,7 @@ export class CommandDispatcher {
     if (parameters.length < required || parameters.length > specs.length) {
       throw new Error(`usage: create ${type} <id> ${specs.map(spec => spec.optional ? `[${spec.name}]` : `<${spec.name}>`).join(' ')} [in <containerId>]`);
     }
-    const values: Record<string, number | string> = {};
+    const values: Record<string, number | string> = Object.create(null);
     parameters.forEach((token, index) => {
       const spec = specs[index]!;
       values[spec.name] = spec.kind === 'number' ? this.parser.number(token.value) : token.value;
@@ -192,6 +192,11 @@ export class CommandDispatcher {
 
   private help(args: Token[]): string {
     if (args.length !== 0) throw new Error('usage: help');
-    return this.helpFormatter.format();
+    const shapeUsages = this.session.shapeTypes.map(type => {
+      const parameters = this.session.parametersFor(type)
+        .map(spec => spec.optional ? `[${spec.name}]` : `<${spec.name}>`);
+      return ['create', type, '<id>', ...parameters, '[in <containerId>]'].join(' ');
+    });
+    return this.helpFormatter.format(shapeUsages);
   }
 }

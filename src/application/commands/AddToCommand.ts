@@ -1,5 +1,5 @@
 import type { Document } from '../../domain/Document.js';
-import type { Group } from '../../domain/Group.js';
+import type { ContainerShape } from '../../domain/ContainerShape.js';
 import type { Shape } from '../../domain/Shape.js';
 import type { TreeChange } from '../../domain/TreeChange.js';
 import type { Command } from './Command.js';
@@ -7,9 +7,9 @@ import type { EditResult } from './EditResult.js';
 
 export class AddToCommand implements Command<EditResult> {
   #change: TreeChange | undefined;
-  #originalParent: Document | Group | undefined;
+  #originalParent: Document | ContainerShape | undefined;
 
-  constructor(private readonly document: Document, private readonly group: Group, private readonly shape: Shape) {}
+  constructor(private readonly document: Document, private readonly group: ContainerShape, private readonly shape: Shape) {}
 
   execute(): EditResult {
     const change = this.#change ?? this.document.planAddTo(this.group, this.shape);

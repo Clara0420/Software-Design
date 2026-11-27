@@ -1,5 +1,4 @@
-import { Shape, type AttributeBinding } from './Shape.js';
-import type { ShapeVisitor } from './ShapeVisitor.js';
+import { Shape, type AttributeBinding, type ShapeDescription } from '../../plugin-api.js';
 
 export class Ellipse extends Shape {
   #cx: number;
@@ -23,7 +22,11 @@ export class Ellipse extends Shape {
   get rx(): number { return this.#rx; }
   get ry(): number { return this.#ry; }
 
-  override accept<T>(visitor: ShapeVisitor<T>): T { return visitor.ellipse(this); }
+  override get type(): string { return 'ellipse'; }
+
+  override describe(): ShapeDescription {
+    return { fields: { cx: this.cx, cy: this.cy, rx: this.rx, ry: this.ry }, position: [[this.cx, this.cy]] };
+  }
 
   override savePosition(): () => void {
     const cx = this.#cx; const cy = this.#cy;

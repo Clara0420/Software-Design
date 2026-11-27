@@ -1,8 +1,9 @@
+import { createBuiltinShapeFactory } from '../../src/host/createBuiltinShapeFactory.js';
 import { describe, expect, it, vi } from 'vitest';
 import type { DocumentRepository } from '../../src/application/ports/DocumentRepository.js';
 import { EditorSession } from '../../src/application/EditorSession.js';
 import { Document } from '../../src/domain/Document.js';
-import { Rectangle } from '../../src/domain/Rectangle.js';
+import { Rectangle } from '../../src/plugins/builtin-shapes/Rectangle.js';
 import { CommandDispatcher } from '../../src/presentation/cli/CommandDispatcher.js';
 
 const loaded = () => {
@@ -16,7 +17,7 @@ const repository = (): DocumentRepository => ({ read: vi.fn(() => loaded()), wri
 describe('EditorSession document I/O', () => {
   it('replaces the document only after a successful read and remembers its path', () => {
     const port = repository();
-    const session = new EditorSession(undefined, port);
+    const session = new EditorSession(createBuiltinShapeFactory(), port);
     session.init();
     session.create('rect', 'old', { x: 0, y: 0, width: 1, height: 1 });
     const result = session.read('input.svg');
@@ -34,7 +35,7 @@ describe('EditorSession document I/O', () => {
 
   it('keeps the current document, path and history after a failed read', () => {
     const port = repository();
-    const session = new EditorSession(undefined, port);
+    const session = new EditorSession(createBuiltinShapeFactory(), port);
     session.init();
     session.create('rect', 'r', { x: 0, y: 0, width: 1, height: 1 });
     vi.mocked(port.read).mockImplementationOnce(() => { throw new Error('cannot read file: bad.svg'); });
@@ -47,7 +48,7 @@ describe('EditorSession document I/O', () => {
 
   it('updates the path and history barrier only after a successful save', () => {
     const port = repository();
-    const session = new EditorSession(undefined, port);
+    const session = new EditorSession(createBuiltinShapeFactory(), port);
     session.init();
     session.create('rect', 'r', { x: 0, y: 0, width: 1, height: 1 });
     vi.mocked(port.write).mockImplementationOnce(() => { throw new Error('cannot write file: bad.svg'); });
@@ -61,17 +62,17 @@ describe('EditorSession document I/O', () => {
   });
 
   it('requires a current document and configured repository', () => {
-    const withoutDocument = new EditorSession(undefined, repository());
+    const withoutDocument = new EditorSession(createBuiltinShapeFactory(), repository());
     expect(() => withoutDocument.save('x.svg')).toThrow('no document');
     expect(() => withoutDocument.resizeCanvas(1, 1)).toThrow('no document');
-    const withoutPort = new EditorSession();
+    const withoutPort = new EditorSession(createBuiltinShapeFactory());
     expect(() => withoutPort.read('x.svg')).toThrow('document repository is not configured');
     withoutPort.init();
     expect(() => withoutPort.save('x.svg')).toThrow('document repository is not configured');
   });
 
   it('resizes atomically and applies the I/O barrier only on success', () => {
-    const session = new EditorSession(undefined, repository());
+    const session = new EditorSession(createBuiltinShapeFactory(), repository());
     session.init();
     session.create('rect', 'r', { x: 0, y: 0, width: 1, height: 1 });
     expect(() => session.resizeCanvas(-1, 20)).toThrow();
@@ -92,7 +93,7 @@ describe('EditorSession document I/O', () => {
 describe('document command presentation', () => {
   it('formats warnings, counts, canvas queries and validates arity', () => {
     const port = repository();
-    const session = new EditorSession(undefined, port);
+    const session = new EditorSession(createBuiltinShapeFactory(), port);
     const cli = new CommandDispatcher(session);
     expect(cli.dispatch('read "path with spaces.svg"')).toBe(
       'warning: assigned id loaded to unnamed <rect>\nread path with spaces.svg (1 elements)',
@@ -108,7 +109,7 @@ describe('document command presentation', () => {
 
   it('does not add a barrier for canvas queries or failed document commands', () => {
     const port = repository();
-    const session = new EditorSession(undefined, port);
+    const session = new EditorSession(createBuiltinShapeFactory(), port);
     const cli = new CommandDispatcher(session);
     cli.dispatch('init');
     cli.dispatch('create g g');

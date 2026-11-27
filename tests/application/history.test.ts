@@ -1,12 +1,13 @@
+import { createBuiltinShapeFactory } from '../../src/host/createBuiltinShapeFactory.js';
 import { describe, expect, it, vi } from 'vitest';
 import { CommandHistory } from '../../src/application/CommandHistory.js';
 import { EditorSession } from '../../src/application/EditorSession.js';
 import { MoveCommand } from '../../src/application/commands/MoveCommand.js';
-import { Rectangle } from '../../src/domain/Rectangle.js';
+import { Rectangle } from '../../src/plugins/builtin-shapes/Rectangle.js';
 import { CommandDispatcher } from '../../src/presentation/cli/CommandDispatcher.js';
 
 const setup = () => {
-  const session = new EditorSession();
+  const session = new EditorSession(createBuiltinShapeFactory());
   const cli = new CommandDispatcher(session);
   cli.dispatch('init');
   return { session, cli };
@@ -190,7 +191,7 @@ describe('session editing history', () => {
   });
 
   it('resets history on successful init and keeps it blocked across failed edits', () => {
-    const session = new EditorSession();
+    const session = new EditorSession(createBuiltinShapeFactory());
     expect(() => session.undo()).toThrow('no document');
     expect(() => session.redo()).toThrow('no document');
     expect(() => session.move('r', 1, 1)).toThrow('no document');

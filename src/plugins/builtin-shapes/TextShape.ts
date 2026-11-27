@@ -1,5 +1,4 @@
-import { Shape, type AttributeBinding } from './Shape.js';
-import type { ShapeVisitor } from './ShapeVisitor.js';
+import { Shape, type AttributeBinding, type ShapeDescription } from '../../plugin-api.js';
 
 export class TextShape extends Shape {
   #x: number;
@@ -20,7 +19,11 @@ export class TextShape extends Shape {
   get y(): number { return this.#y; }
   get text(): string { return this.#text; }
 
-  override accept<T>(visitor: ShapeVisitor<T>): T { return visitor.text(this); }
+  override get type(): string { return 'text'; }
+
+  override describe(): ShapeDescription {
+    return { fields: { x: this.x, y: this.y }, position: [[this.x, this.y]], text: this.text, treeUsesPosition: true };
+  }
 
   override savePosition(): () => void {
     const x = this.#x; const y = this.#y;

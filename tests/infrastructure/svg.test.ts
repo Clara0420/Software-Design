@@ -1,3 +1,4 @@
+import { createBuiltinShapeFactory } from '../../src/host/createBuiltinShapeFactory.js';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -5,14 +6,14 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { SvgFileRepository } from '../../src/infrastructure/SvgFileRepository.js';
 import { SvgParser } from '../../src/infrastructure/svg/SvgParser.js';
 import { SvgSerializer } from '../../src/infrastructure/svg/SvgSerializer.js';
-import { Group } from '../../src/domain/Group.js';
-import { Rectangle } from '../../src/domain/Rectangle.js';
-import { Circle } from '../../src/domain/Circle.js';
-import { Ellipse } from '../../src/domain/Ellipse.js';
-import { Line } from '../../src/domain/Line.js';
-import { TextShape } from '../../src/domain/TextShape.js';
+import { Group } from '../../src/plugins/builtin-shapes/Group.js';
+import { Rectangle } from '../../src/plugins/builtin-shapes/Rectangle.js';
+import { Circle } from '../../src/plugins/builtin-shapes/Circle.js';
+import { Ellipse } from '../../src/plugins/builtin-shapes/Ellipse.js';
+import { Line } from '../../src/plugins/builtin-shapes/Line.js';
+import { TextShape } from '../../src/plugins/builtin-shapes/TextShape.js';
 
-const parser = new SvgParser();
+const parser = new SvgParser(createBuiltinShapeFactory());
 const serializer = new SvgSerializer();
 const tempDirectories: string[] = [];
 afterEach(() => {
@@ -124,7 +125,7 @@ describe('SVG file repository', () => {
     const directory = mkdtempSync(join(tmpdir(), 'svg editor '));
     tempDirectories.push(directory);
     const path = join(directory, '图 形 & test.svg');
-    const repository = new SvgFileRepository();
+    const repository = new SvgFileRepository(parser);
     const document = parser.parse(completeSvg).document;
     expect(repository.write(path, document)).toBe(9);
     expect(readFileSync(path, 'utf8')).toBe(serializer.serialize(document));
@@ -136,7 +137,7 @@ describe('SVG file repository', () => {
   it('normalizes filesystem and parse failures to required path errors', () => {
     const directory = mkdtempSync(join(tmpdir(), 'svg-errors-'));
     tempDirectories.push(directory);
-    const repository = new SvgFileRepository();
+    const repository = new SvgFileRepository(parser);
     const missing = join(directory, 'missing.svg');
     expect(() => repository.read(missing)).toThrow(`cannot read file: ${missing}`);
     const invalid = join(directory, 'invalid.svg');

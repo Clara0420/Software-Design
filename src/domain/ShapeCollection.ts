@@ -1,23 +1,23 @@
 import type { Document } from './Document.js';
-import type { Group } from './Group.js';
+import type { ContainerShape } from './ContainerShape.js';
 import type { Shape } from './Shape.js';
 
-/** Internal shared containment rules for Group and Document. */
+/** Internal shared containment rules for containers and documents. */
 export class ShapeCollection {
   static readonly #parents = new WeakMap<Shape | Document, ShapeCollection>();
-  static readonly #collections = new WeakMap<Group | Document, ShapeCollection>();
-  readonly #owner: Group | Document;
-  readonly #children: Shape[] = [];
+  static readonly #collections = new WeakMap<ContainerShape | Document, ShapeCollection>();
+  readonly #owner: ContainerShape | Document;
+  #children: readonly Shape[] = Object.freeze([]);
 
-  constructor(owner: Group | Document) {
+  constructor(owner: ContainerShape | Document) {
     this.#owner = owner;
     ShapeCollection.#collections.set(owner, this);
   }
 
   /** Validate the projected forest before committing any parent or child change. */
-  static replaceChildren(changes: ReadonlyMap<Group | Document, readonly Shape[]>): void {
-    const proposed = new Map([...changes].map(([owner, children]) => [owner, [...children]]));
-    const parents = new Map<Shape | Document, Group | Document | undefined>();
+  static replaceChildren(changes: ReadonlyMap<ContainerShape | Document, readonly Shape[]>): void {
+    const proposed = new Map([...changes].map(([owner, children]) => [owner, Object.freeze([...children])]));
+    const parents = new Map<Shape | Document, ContainerShape | Document | undefined>();
     for (const owner of proposed.keys()) {
       const collection = this.#collections.get(owner);
       if (!collection) throw new Error('not a container');
@@ -61,7 +61,10 @@ export class ShapeCollection {
           if (ids.has(node.id)) throw new Error(`id already exists: ${node.id}`);
           ids.add(node.id);
         }
-        const children = proposed.get(node as Group | Document) ?? node.children;
+        const collection = this.#collections.get(node as ContainerShape | Document);
+        const owner = collection ? collection.#owner : undefined;
+        const children = (owner && proposed.get(owner)) ?? node.children;
+        if (owner && 'id' in owner) owner.validateChildren(children);
         for (const child of children) visit(child);
       };
       visit(root);
@@ -72,48 +75,30 @@ export class ShapeCollection {
     }
     for (const [owner, children] of proposed) {
       const collection = this.#collections.get(owner)!;
-      collection.#children.splice(0, collection.#children.length, ...children);
+      collection.#children = children;
       for (const child of children) this.#parents.set(child, collection);
     }
   }
 
-  static parentOf(shape: Shape): Group | Document | undefined {
+  static parentOf(shape: Shape): ContainerShape | Document | undefined {
     const collection = this.#parents.get(shape);
     return collection ? collection.#owner : undefined;
   }
 
-  get children(): readonly Shape[] { return Object.freeze([...this.#children]); }
+  get children(): readonly Shape[] { return this.#children; }
 
   add(shape: Shape): void {
     if (ShapeCollection.#parents.has(shape)) throw new Error('shape already has a parent');
-    const incoming = [...this.walk([shape])];
-    if (incoming.some(node => node === this.#owner)) {
-      throw new Error('cannot create a containment cycle');
-    }
-
-    // Ascend to the document (or detached top-level group). Checking the whole
-    // tree also covers edits made directly through an already attached group.
-    let top: ShapeCollection = this;
-    let parent = ShapeCollection.#parents.get(top.#owner);
-    while (parent) {
-      top = parent;
-      parent = ShapeCollection.#parents.get(top.#owner);
-    }
-    const ids = new Set([...this.walk(top.#children)].map(node => node.id));
-    if ('id' in top.#owner) ids.add(top.#owner.id);
-    for (const node of incoming) {
-      if (ids.has(node.id)) throw new Error(`id already exists: ${node.id}`);
-      ids.add(node.id);
-    }
-    this.#children.push(shape);
-    ShapeCollection.#parents.set(shape, this);
+    this.replace([...this.#children, shape]);
   }
 
   remove(shape: Shape): void {
-    const index = this.#children.indexOf(shape);
-    if (index < 0) throw new Error('shape is not a direct child');
-    this.#children.splice(index, 1);
-    ShapeCollection.#parents.delete(shape);
+    if (!this.#children.includes(shape)) throw new Error('shape is not a direct child');
+    this.replace(this.#children.filter(child => child !== shape));
+  }
+
+  replace(children: readonly Shape[]): void {
+    ShapeCollection.replaceChildren(new Map([[this.#owner, children]]));
   }
 
   findById(id: string): Shape | undefined {

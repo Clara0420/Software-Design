@@ -1,5 +1,5 @@
 import type { Document } from '../../domain/Document.js';
-import type { Group } from '../../domain/Group.js';
+import type { ContainerShape } from '../../domain/ContainerShape.js';
 import type { TreeChange } from '../../domain/TreeChange.js';
 import type { Command } from './Command.js';
 import type { EditResult } from './EditResult.js';
@@ -8,7 +8,7 @@ export class UngroupCommand implements Command<EditResult> {
   #change: TreeChange | undefined;
   #count = 0;
 
-  constructor(private readonly document: Document, private readonly group: Group) {}
+  constructor(private readonly document: Document, private readonly group: ContainerShape) {}
 
   execute(): EditResult {
     const change = this.#change ?? this.document.planUngroup(this.group);

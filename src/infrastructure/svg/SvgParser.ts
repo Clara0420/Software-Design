@@ -1,6 +1,7 @@
 import { Document } from '../../domain/Document.js';
-import { Group } from '../../domain/Group.js';
-import { ShapeFactory, type ShapeParameters, type ShapeStyles } from '../../domain/ShapeFactory.js';
+import type { Shape } from '../../domain/Shape.js';
+import type { ShapeFactory } from '../../domain/ShapeFactory.js';
+import type { ShapeStyles } from '../../domain/ShapeProvider.js';
 import type { LoadedDocument } from '../../application/ports/DocumentRepository.js';
 
 interface XmlElement {
@@ -13,7 +14,7 @@ interface XmlElement {
 const numberPattern = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/;
 
 export class SvgParser {
-  constructor(private readonly factory = new ShapeFactory()) {}
+  constructor(private readonly factory: ShapeFactory) {}
 
   parse(source: string): LoadedDocument {
     const root = this.parseXml(source);
@@ -28,36 +29,26 @@ export class SvgParser {
     const warnings: string[] = [];
     let elementCount = 0;
 
-    const build = (element: XmlElement, parent: Document | Group): void => {
-      const type = this.localName(element.name);
-      if (!this.factory.supports(type)) throw new Error(`unsupported SVG element: ${type}`);
-      const id = this.idFor(element, type, usedIds, counters, warnings);
-      const parameters = this.parameters(element, type);
-      const shape = this.factory.hydrate(type, id, parameters, this.styles(element));
-      parent.add(shape);
+    const build = (element: XmlElement): Shape => {
+      const tag = this.localName(element.name);
+      const id = this.idFor(element, tag, usedIds, counters, warnings);
+      let children: readonly Shape[] | undefined;
+      const shape = this.factory.readSvg({
+        id,
+        tag,
+        attributes: element.attributes,
+        text: element.text,
+        hasChildren: element.children.length !== 0,
+        number: name => this.number(element, name),
+        readChildren: () => children ??= element.children.map(build),
+      }, () => this.styles(element));
       elementCount++;
-      if (shape instanceof Group) {
-        if (element.text.trim().length !== 0) throw new Error('group cannot contain text');
-        for (const child of element.children) build(child, shape);
-      } else if (element.children.length !== 0) {
-        throw new Error(`${type} cannot contain child elements`);
-      }
+      return shape;
     };
 
     if (root.text.trim().length !== 0) throw new Error('svg root cannot contain text');
-    for (const child of root.children) build(child, document);
+    for (const child of root.children) document.add(build(child));
     return { document, warnings: Object.freeze(warnings), elementCount };
-  }
-
-  private parameters(element: XmlElement, type: string): ShapeParameters {
-    const parameters: Record<string, number | string> = {};
-    for (const spec of this.factory.parametersFor(type)) {
-      if (spec.name === 'fill' || spec.name === 'stroke') continue;
-      parameters[spec.name] = spec.kind === 'string'
-        ? element.text
-        : this.number(element, spec.name);
-    }
-    return parameters;
   }
 
   private styles(element: XmlElement): ShapeStyles {

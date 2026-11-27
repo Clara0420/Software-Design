@@ -1,13 +1,19 @@
 import { Shape } from './Shape.js';
 import { ShapeCollection } from './ShapeCollection.js';
-import type { ShapeVisitor } from './ShapeVisitor.js';
 
-export class Group extends Shape {
+export abstract class ContainerShape extends Shape {
   readonly #shapes = new ShapeCollection(this);
 
-  constructor(id: string) { super(id); }
+  protected constructor(id: string) { super(id); }
 
-  override accept<T>(visitor: ShapeVisitor<T>): T { return visitor.group(this); }
+  get canUngroup(): boolean { return true; }
+
+  /** Invoked against projected children before any parent or child reference is changed. */
+  validateChildren(_children: readonly Shape[]): void {}
+
+  replaceChildren(children: readonly Shape[]): void {
+    this.#shapes.replace(children);
+  }
 
   override savePosition(): () => void {
     const restores = this.children.map(child => child.savePosition());

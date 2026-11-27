@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { Document } from '../../src/domain/Document.js';
-import { Group } from '../../src/domain/Group.js';
+import { Group } from '../../src/plugins/builtin-shapes/Group.js';
 import { TreeChange } from '../../src/domain/TreeChange.js';
 import type { Shape } from '../../src/domain/Shape.js';
 

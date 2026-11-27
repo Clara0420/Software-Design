@@ -1,9 +1,10 @@
+import { createBuiltinShapeFactory } from '../../src/host/createBuiltinShapeFactory.js';
 import { describe, expect, it } from 'vitest';
 import { EditorSession } from '../../src/application/EditorSession.js';
 import { CommandDispatcher } from '../../src/presentation/cli/CommandDispatcher.js';
 import { SetCommand } from '../../src/application/commands/SetCommand.js';
 import { ScaleCommand } from '../../src/application/commands/ScaleCommand.js';
-import { Rectangle } from '../../src/domain/Rectangle.js';
+import { Rectangle } from '../../src/plugins/builtin-shapes/Rectangle.js';
 
 const cases: [string, string, string[]][] = [
   ['rect', '1 2 3 4', ['x', 'y', 'width', 'height']],
@@ -13,7 +14,7 @@ const cases: [string, string, string[]][] = [
   ['text', '1 2 "hello"', ['x', 'y']], ['g', '', []],
 ];
 const setup = () => {
-  const session = new EditorSession(); const cli = new CommandDispatcher(session);
+  const session = new EditorSession(createBuiltinShapeFactory()); const cli = new CommandDispatcher(session);
   cli.dispatch('init');
   return { session, cli };
 };

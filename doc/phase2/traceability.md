@@ -9,7 +9,7 @@
 | A.2a | 原生 Outline 显示根、嵌套和叶，有 ID 时显示 `标签#id`，支持定位 | [SvgDocumentSymbolProvider.provideDocumentSymbols](../../extensions/vscode-svg/src/SvgDocumentSymbolProvider.ts)；[原生基线](vscode-verification.md) | [outline 宿主测试](../../extensions/vscode-svg/test/host/outline.ts) 验证层级、无 ID、标签选择和元素范围 | 宿主测试通过；点击定位截图待验收 |
 | A.2b | 编辑后更新；XML 不完整不崩溃 | [SvgOutlineParser.parse](../../extensions/vscode-svg/src/SvgOutlineParser.ts)；提供者读取当前文档 | [outline 宿主测试](../../extensions/vscode-svg/test/host/outline.ts) 在同一未保存文档中编辑、损坏和修复 | 宿主测试通过 |
 | A.3 | 扩展源码、启动步骤、样例及截图；注册回调、Decorator/Adapter、CLI 复用分析 | [扩展 README、示例与运行方式](../../extensions/vscode-svg/README.md)；[解析 ADR](adr/0001-vscode-xml-outline.md)；[验收记录](vscode-verification.md) | 真实宿主数据与设计复核，补拍 Explorer 和 Outline | 源码、样例、说明和宿主测试已核对；截图待验收 |
-| 1-S | ShapeProvider 负责创建和读回；六种旧图形注册；图形自由接入 | 待实现 | 测试提供者注册、调用、禁用；默认六种图形与通用容器保护 | 待验收 |
+| 1-S | ShapeProvider 负责创建和读回；六种旧图形注册；图形自由接入 | [ShapeProvider 实现清单](shape-providers.md) | [测试提供者](../../tests/integration/shape-provider.test.ts) 覆盖注册、创建、显示、读回、缺省和容器约束；Phase 1 回归核对默认装配 | 实现完成；等待用户运行测试 |
 | 1-C | CLI Command 注册、分发、可扩展 help | 待实现 | 测试命令启停、已加载 help、未加载 unknown command 和旧文案 | 待验收 |
 | 1-T | TreeDecorator 追加行尾标签 | 待实现 | 根行、子树、普通节点的注册、调用与缺省；无装饰比对 | 待验收 |
 | 1-A | AttributeHandler 注册、调用和默认处理 | 待实现 | 联合键拒重、解析前命中、旧属性 fallback、未知属性报错 | 待验收 |

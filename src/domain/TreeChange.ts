@@ -1,15 +1,15 @@
 import type { Document } from './Document.js';
-import type { Group } from './Group.js';
+import type { ContainerShape } from './ContainerShape.js';
 import type { Shape } from './Shape.js';
 import { ShapeCollection } from './ShapeCollection.js';
 
 /** A reversible topology change containing node references, never cloned shapes. */
 export class TreeChange {
-  readonly #before: ReadonlyMap<Group | Document, readonly Shape[]>;
-  readonly #after: ReadonlyMap<Group | Document, readonly Shape[]>;
+  readonly #before: ReadonlyMap<ContainerShape | Document, readonly Shape[]>;
+  readonly #after: ReadonlyMap<ContainerShape | Document, readonly Shape[]>;
   #applied = false;
 
-  constructor(after: ReadonlyMap<Group | Document, readonly Shape[]>) {
+  constructor(after: ReadonlyMap<ContainerShape | Document, readonly Shape[]>) {
     this.#after = new Map([...after].map(([owner, children]) => [owner, [...children]]));
     this.#before = new Map([...after.keys()].map(owner => [owner, owner.children]));
   }
@@ -28,7 +28,7 @@ export class TreeChange {
     this.#applied = false;
   }
 
-  private check(expected: ReadonlyMap<Group | Document, readonly Shape[]>): void {
+  private check(expected: ReadonlyMap<ContainerShape | Document, readonly Shape[]>): void {
     for (const [owner, children] of expected) {
       const actual = owner.children;
       if (actual.length !== children.length || actual.some((child, index) => child !== children[index])) {

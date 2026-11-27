@@ -1,13 +1,14 @@
+import { createBuiltinShapeFactory } from '../../src/host/createBuiltinShapeFactory.js';
 import { describe, expect, it } from 'vitest';
 import { EditorSession } from '../../src/application/EditorSession.js';
 import { DeleteCommand } from '../../src/application/commands/DeleteCommand.js';
 import { ReorderCommand } from '../../src/application/commands/ReorderCommand.js';
-import { Group } from '../../src/domain/Group.js';
+import { Group } from '../../src/plugins/builtin-shapes/Group.js';
 import type { Shape } from '../../src/domain/Shape.js';
 import { CommandDispatcher } from '../../src/presentation/cli/CommandDispatcher.js';
 
 const setup = (commands: readonly string[]) => {
-  const session = new EditorSession();
+  const session = new EditorSession(createBuiltinShapeFactory());
   const cli = new CommandDispatcher(session);
   cli.dispatch('init');
   for (const command of commands) cli.dispatch(command);

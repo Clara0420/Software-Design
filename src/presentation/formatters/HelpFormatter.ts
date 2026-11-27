@@ -1,17 +1,12 @@
 export class HelpFormatter {
-  format(): string {
+  format(shapeUsages: readonly string[]): string {
     return [
       'Commands:',
       '  init [w] [h]',
       '  read <file.svg>',
       '  save [file.svg]',
       '  canvas [w] [h]',
-      '  create rect <id> <x> <y> <width> <height> [fill] [in <containerId>]',
-      '  create circle <id> <cx> <cy> <r> [fill] [in <containerId>]',
-      '  create ellipse <id> <cx> <cy> <rx> <ry> [fill] [in <containerId>]',
-      '  create line <id> <x1> <y1> <x2> <y2> [stroke] [in <containerId>]',
-      '  create text <id> <x> <y> <text> [in <containerId>]',
-      '  create g <id> [in <containerId>]',
+      ...shapeUsages.map(usage => `  ${usage}`),
       '  tree [id]',
       '  show <id>',
       '  move <id> <dx> <dy>',
