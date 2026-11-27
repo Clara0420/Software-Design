@@ -1,0 +1,14 @@
+{
+  "name": "@svgframe/plugin-shape-box",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./dist/index.js",
+  "scripts": { "build:plugin": "tsc -p tsconfig.json" },
+  "dependencies": { "svg-cli-editor": "file:../.." },
+  "contributes": {
+    "shapes": ["box"],
+    "attributes": ["box-fill", "box-label"],
+    "decorators": ["box-type-label"]
+  }
+}

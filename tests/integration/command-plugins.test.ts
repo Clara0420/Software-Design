@@ -11,7 +11,7 @@ import { createBuiltinCommandRegistry } from '../../src/host/createBuiltinComman
 import { createBuiltinShapeFactory } from '../../src/host/createBuiltinShapeFactory.js';
 
 const entry = fileURLToPath(new URL('../../dist/main.js', import.meta.url));
-const config = fileURLToPath(new URL('../../plugins.config.json', import.meta.url));
+const config = fileURLToPath(new URL('../fixtures/command-plugins.config.json', import.meta.url));
 const transcript = new URL('../../doc/transcript/', import.meta.url);
 
 function run(cwd: string, args: readonly string[], input: string | Buffer): Buffer {
